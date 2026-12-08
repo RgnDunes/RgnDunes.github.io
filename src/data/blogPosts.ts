@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "datadog-18-hour-window-daily-job",
+    title: "A Daily Job Would Have Quietly Dropped 70% Of Our Records. The Culprit Was Datadog's 18-Hour Timestamp Window.",
+    description: "Datadog drops timestamps older than 18 hours at intake. A once-a-day job would have silently lost about 70% of its records. Why the loss was invisible, and how four six-hour windows with a ledger recover missed runs without gaps or duplicates.",
+    contentPath: "/blog/datadog-18-hour-window-daily-job_article.html",
+    publishedAt: "2026-12-08",
+    tags: ["Observability", "Data Pipelines", "Datadog", "Frontend Infrastructure", "Reliability"],
+    readingTime: "~16 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "ci-p90-not-the-average",
     title: "The Average CI Build Is Not The One Your Engineers Wait For. Why I Measure P90, And What Took It From 81 To 52 Minutes.",
     description: "Averages and medians describe the build nobody complains about. What P50, P75 and P90 each expose, how to measure them without fooling yourself, why you cannot average percentiles, and how safe parallelisation took successful-build CI P90 from 81 to 52 minutes.",

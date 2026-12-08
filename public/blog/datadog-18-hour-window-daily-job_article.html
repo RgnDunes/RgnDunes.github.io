@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Daily Job Would Have Quietly Dropped 70% Of Our Records. The Culprit Was Datadog's 18-Hour Timestamp Window.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="Datadog drops timestamps older than 18 hours at intake. A once-a-day job would have silently lost about 70% of its records. Why the loss was invisible, and how four six-hour windows with a ledger recover missed runs without gaps or duplicates." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="A Daily Job Would Have Quietly Dropped 70% Of Our Records. The Culprit Was Datadog&#x27;s 18-Hour Timestamp Window." />
+<meta property="og:description" content="Datadog drops timestamps older than 18 hours at intake. A once-a-day job would have silently lost about 70% of its records. Why the loss was invisible, and how four six-hour windows with a ledger recover missed runs without gaps or duplicates." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1525562929550-63ef340cfe1d?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/datadog-18-hour-window-daily-job" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="A Daily Job Would Have Quietly Dropped 70% Of Our Records. The Culprit Was Datadog&#x27;s 18-Hour Timestamp Window." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1525562929550-63ef340cfe1d?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; Observability</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1525562929550-63ef340cfe1d?w=1200&h=630&fit=crop&q=80" alt="Five analog wall clocks on a white wall, each labelled with a different city and showing a different time" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Observability &middot; Data Pipelines</div>
+  <h1>A Daily Job Would Have Quietly Dropped 70% Of Our Records. <em>The Culprit Was Datadog's 18-Hour Timestamp Window.</em></h1>
+  <p class="hero-sub">Nothing would have failed. The job would have exited cleanly, the API would have taken the requests, and the dashboard would simply have shown less. Here is how an ingestion window turned a reasonable daily schedule into silent data loss, and why four six-hour windows fixed it without gaps or duplicates.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~16 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">Observability</span>
+    <span class="tag">Data Pipelines</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Near Miss</div>
+    <h2>The Job Was Correct. The Schedule Was Not.</h2>
+    <p>The job looked like the most boring piece of infrastructure I would touch that quarter. Once a day it would collect deployment-blockage records - every time a deploy was held up, and why - and push them to Datadog, where a dashboard would show how often deploys were blocked, for how long, and by what. Read a source, shape the records, send them. A cron line and a script.</p>
+    <p>The script was fine. The logic was fine. The records were shaped correctly. It would also have thrown away roughly 70% of its data on every single run, and nothing anywhere would have gone red.</p>
+    <p>The reason was one line in Datadog's documentation that I had not read closely enough: Datadog's intake only accepts timestamps up to <strong>18 hours in the past</strong>. A log event stamped 19 hours ago is not stored late. It is dropped. When I checked the job's real records against that cutoff, most of them were already older than 18 hours by the time a once-a-day run would have sent them.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">18h</div><div class="stat-label">Oldest timestamp Datadog accepts</div></div>
+      <div class="stat-item"><div class="stat-num">~70%</div><div class="stat-label">Records a daily run would lose</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Windows per day after the fix</div></div>
+      <div class="stat-item"><div class="stat-num">6h</div><div class="stat-label">Length of each window</div></div>
+    </div>
+
+    <p>We caught it before it shipped. The fix was to split the day into four six-hour windows and design the job to catch up on missed runs without leaving gaps or double-counting. None of that is clever. What made this worth writing up is <em>how invisible</em> the failure would have been, and how common the shape is: a batch job on a comfortable schedule, writing into a system that has an opinion about how old your data is allowed to be.</p>
+    <p>This piece covers what the window actually is, why a daily cadence loses so much more than the arithmetic suggests, why this kind of loss is silent by design, and how windowed processing with a ledger recovers missed runs safely. It ends with where the approach stops working, because it does stop.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · The Fine Print</div>
+    <h2>Every Telemetry Backend Has An Opinion About Time</h2>
+    <p>Datadog is explicit about this, if you go looking. The Send Logs API reference says log events can be submitted with a timestamp up to 18 hours in the past. The logs troubleshooting guide is blunter: logs with a timestamp further than 18 hours in the past are <strong>dropped at intake</strong>. The v1 Events API documents the same 18-hour limit for <code>date_happened</code>, and CI Visibility's pipeline-event intake uses it too.</p>
+    <p>There is a forward limit as well, and it is smaller and less consistent across endpoints. For logs it is two hours into the future, which is mostly there to catch hosts with broken clocks. Metrics are different again: submitting points with old timestamps is only supported for metric names you have explicitly enabled for historical ingestion.</p>
+
+    <blockquote><p>Logs with a timestamp further than 18 hours in the past are dropped at intake.</p></blockquote>
+
+    <p>None of this is unreasonable. An intake that accepted any timestamp would have to keep every index, rollup and alert window open forever, ready to be rewritten by a record from last Tuesday. Bounding lateness is how a system like this stays fast. The problem is not the rule. The problem is that the rule is a <strong>contract</strong>, and most of us treat it as a detail.</p>
+    <p>Here is what I now check, for any sink, before I schedule a job against it:</p>
+
+    <table>
+      <thead><tr><th>Question</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>How old can a timestamp be?</td><td>This bounds the gap between "the event happened" and "the job sent it", including retries and outages.</td></tr>
+        <tr><td>How far ahead can it be?</td><td>Clock skew on the machine producing the record can push it over the forward edge.</td></tr>
+        <tr><td>What happens outside the window?</td><td>Rejected with an error, clamped to "now", or dropped quietly. Each needs different handling.</td></tr>
+        <tr><td>How would I see a drop?</td><td>For logs, Datadog suggests the <code>datadog.estimated_usage.logs.drop_count</code> metric. If there is no signal, you are flying blind.</td></tr>
+        <tr><td>Does the sink deduplicate?</td><td>If it does not, every retry you add is a possible double count.</td></tr>
+      </tbody>
+    </table>
+
+    <p>The first row is the one that bit us. Once you know the number, the next question is obvious: how old are my records when the job actually sends them?</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · The Arithmetic</div>
+    <h2>Why "Once A Day" Loses Far More Than A Quarter</h2>
+    <p>The age of a record at send time is simple: the moment the job runs, minus the moment the event happened. With a daily job, the window it processes is 24 hours wide, so the records in it range from just-happened to a full day old. Add whatever lag sits between the window closing and the job finishing its read, and some records are older still.</p>
+    <p>The naive estimate goes like this. If events were spread evenly across the day, anything in the oldest six hours of the window would be past 18 hours at send time. Six out of twenty-four is a quarter. Annoying, but you would probably notice a quarter of your data missing.</p>
+    <p>Real events are not spread evenly, and that is where a quarter becomes most. Deployment activity follows people. It clusters in working hours, across a few time zones, and thins out at night and on weekends. A daily job is usually scheduled for a quiet hour, which is exactly what makes the cron line feel safe. But a quiet hour is, by definition, far from the busy ones. If the job runs in the early morning, yesterday's busy afternoon is already the better part of a day behind it.</p>
+
+    <div class="code-block">
+      <div class="code-label">age-at-send.ts</div>
+<pre><span class="code-cmt">// What fraction of a window's records are already too old to send?</span>
+<span class="code-kw">const</span> <span class="code-var">MAX_AGE_MS</span> = <span class="code-num">18</span> * <span class="code-num">60</span> * <span class="code-num">60</span> * <span class="code-num">1000</span>;
+
+<span class="code-kw">function</span> <span class="code-fn">fractionTooOld</span>(<span class="code-var">eventTimes</span>: <span class="code-kw">number</span>[], <span class="code-var">sentAt</span>: <span class="code-kw">number</span>): <span class="code-kw">number</span> {
+  <span class="code-kw">const</span> <span class="code-var">tooOld</span> = <span class="code-var">eventTimes</span>.<span class="code-fn">filter</span>((<span class="code-var">t</span>) =&gt; <span class="code-var">sentAt</span> - <span class="code-var">t</span> &gt; <span class="code-var">MAX_AGE_MS</span>);
+  <span class="code-kw">return</span> <span class="code-var">tooOld</span>.<span class="code-var">length</span> / <span class="code-var">eventTimes</span>.<span class="code-var">length</span>;
+}
+
+<span class="code-cmt">// Run it against real timestamps, not a uniform guess.</span>
+<span class="code-cmt">// The distribution is the whole story.</span></pre>
+    </div>
+
+    <p>That function is the entire analysis, and it is worth running before you ship any batch job into a bounded sink. The important part is the input. Feed it a uniform spread and you get a comfortable number. Feed it the job's real records and the real run time, and you get the number that will actually happen. For us, that was about 70%.</p>
+
+    <div class="pull-quote"><p>A uniform distribution gives you the number you hope for. Your real data gives you the number you get.</p></div>
+
+    <p>The general lesson is broader than Datadog. Whenever a sink bounds lateness, the safe question is not "how often should this run?" but "what is the oldest record this schedule will ever try to send?" For a daily job, the honest answer is "a bit over a day, on a good day".</p>
+  </section>
+
+  <section>
+    <div class="section-num">04 · The Silence</div>
+    <h2>Why Nothing Would Have Gone Red</h2>
+    <p>The scariest part of this bug is not the 70%. It is that every signal we normally rely on would have said things were fine.</p>
+    <ul class="bullet-list">
+      <li><span><strong>The job would have succeeded.</strong> It read its source, built its payloads and sent them. Exit code zero. The scheduler would have shown a green run every day.</span></li>
+      <li><span><strong>The API call would not have looked like a failure.</strong> The drop happens at intake. From the job's point of view, it handed the data over and moved on.</span></li>
+      <li><span><strong>The dashboard would have rendered.</strong> It would have shown the 30% that arrived in time. A chart with fewer points is still a chart.</span></li>
+      <li><span><strong>Nobody would have had a baseline.</strong> This was a new job feeding a new dashboard. There was no "before" to compare against, so "less than expected" would have looked like "this is the number".</span></li>
+    </ul>
+    <p>And then there is the cruel twist specific to this kind of metric. The dashboard measured deployment blockages. Fewer blockages is good news. A pipeline that silently drops most of its records does not look broken on a chart like that - it looks like the deploy process got healthier.</p>
+
+    <div class="callout warning">
+      <div class="callout-label">Watch for this</div>
+      <p>When the metric is one where lower is better - errors, incidents, blocked deploys, failed payments - data loss and improvement look identical on a dashboard. Those are the metrics that most need a completeness check, because nobody investigates good news.</p>
+    </div>
+
+    <p>The fix for the silence is cheap and I would add it to any job like this regardless of the window question: count what you read, count what you sent, and compare that against what the sink reports for the same period. If the source says 400 blockage records yesterday and the sink has 120, something is eating them. That one reconciliation number turns a silent failure into a loud one.</p>
+  </section>
+
+  <section>
+    <div class="section-num">05 · The Fix</div>
+    <h2>Four Six-Hour Windows</h2>
+    <p>Once the problem is framed as "the oldest record we try to send must stay well under 18 hours", the shape of the fix falls out of it. Shrink the window, and the oldest record shrinks with it.</p>
+    <p>We split the day into four fixed windows of six hours each, aligned to UTC: 00:00 to 06:00, 06:00 to 12:00, 12:00 to 18:00 and 18:00 to 24:00. The job runs shortly after each window closes and processes only that window.</p>
+
+    <div class="arch-title">One day, four windows</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">00:00 - 06:00</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">06:00 - 12:00</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">12:00 - 18:00</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">18:00 - 24:00</div>
+      </div>
+      <div class="flow-bend"></div>
+      <div class="flow">
+        <div class="flow-node">Window closes</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Run processes it</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Oldest record about 6h old</div>
+      </div>
+    </div>
+
+    <p>On a normal run, the oldest record in the window is six hours old plus a little processing lag. That leaves roughly twelve hours of headroom before the 18-hour edge. The headroom is the actual design goal. Four runs a day is just what it costs.</p>
+    <p>Why fixed, UTC-aligned windows rather than "the last six hours from whenever the job starts"? Because a relative window drifts. If a run starts ten minutes late, "the last six hours" overlaps the previous run by ten minutes on one side and leaves a ten-minute gap on the other. Fixed boundaries mean every record belongs to exactly one window, no matter when the job happens to wake up. UTC removes the daylight-saving days where a local "day" is 23 or 25 hours long.</p>
+    <p>The windows are also half-open: a window includes its start and excludes its end. A record stamped exactly 06:00:00.000 belongs to the second window, not both. That sounds pedantic until you find the same record counted twice on every boundary.</p>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Missed Runs</div>
+    <h2>Catching Up Without Guessing</h2>
+    <p>Smaller windows fix the normal case. The harder case is the abnormal one: a run that never happens. The machine was down, the scheduler hiccupped, a deploy froze the job runner for an afternoon. A naive six-hour job just processes "the current window" on its next run, and the missed window is gone for good. That is a gap, and gaps are the other half of the problem.</p>
+    <p>The answer is to stop thinking in terms of "this run" and start thinking in terms of "windows that are closed and not yet done". The job keeps a small ledger of completed windows. Every run works out which closed windows are missing from the ledger and processes all of them, oldest first.</p>
+
+    <div class="code-block">
+      <div class="code-label">windows.ts</div>
+<pre><span class="code-kw">const</span> <span class="code-var">WINDOW_MS</span> = <span class="code-num">6</span> * <span class="code-num">60</span> * <span class="code-num">60</span> * <span class="code-num">1000</span>;
+<span class="code-kw">const</span> <span class="code-var">MAX_AGE_MS</span> = <span class="code-num">18</span> * <span class="code-num">60</span> * <span class="code-num">60</span> * <span class="code-num">1000</span>;
+
+<span class="code-cmt">// Closed windows still young enough to send, oldest first.</span>
+<span class="code-kw">function</span> <span class="code-fn">pendingWindows</span>(<span class="code-var">now</span>: <span class="code-kw">number</span>, <span class="code-var">done</span>: <span class="code-fn">Set</span>&lt;<span class="code-kw">number</span>&gt;): <span class="code-kw">number</span>[] {
+  <span class="code-kw">const</span> <span class="code-var">lastClosedStart</span> = <span class="code-fn">Math</span>.<span class="code-fn">floor</span>(<span class="code-var">now</span> / <span class="code-var">WINDOW_MS</span>) * <span class="code-var">WINDOW_MS</span> - <span class="code-var">WINDOW_MS</span>;
+  <span class="code-kw">const</span> <span class="code-var">pending</span>: <span class="code-kw">number</span>[] = [];
+  <span class="code-kw">for</span> (<span class="code-kw">let</span> <span class="code-var">start</span> = <span class="code-var">lastClosedStart</span>; <span class="code-var">now</span> - <span class="code-var">start</span> &lt; <span class="code-var">MAX_AGE_MS</span>; <span class="code-var">start</span> -= <span class="code-var">WINDOW_MS</span>) {
+    <span class="code-kw">if</span> (!<span class="code-var">done</span>.<span class="code-fn">has</span>(<span class="code-var">start</span>)) <span class="code-var">pending</span>.<span class="code-fn">unshift</span>(<span class="code-var">start</span>);
+  }
+  <span class="code-kw">return</span> <span class="code-var">pending</span>;
+}
+
+<span class="code-cmt">// Each window is [start, start + WINDOW_MS): start included, end excluded.</span>
+<span class="code-cmt">// Mark a window done only after its send has succeeded.</span></pre>
+    </div>
+
+    <p>The loop stops at the 18-hour line on purpose. A window whose oldest records are already past the cutoff cannot be fully delivered to this sink any more, so the job should not pretend otherwise. It should say so loudly, which brings us to the honest limit of this design.</p>
+
+    <div class="highlight-box"><strong>How many missed runs can it absorb?</strong>A window that closes at time T is normally sent at T plus a few minutes, when its oldest record is about six hours old. Miss one run, and it goes out at T + 6h, oldest record about twelve hours old - still fine. Miss two, and it would go out at T + 12h with its oldest record right at eighteen hours, on the edge. So the design comfortably absorbs one missed run and starts losing data at two. Know that number for your own job.</div>
+
+    <p>That limit is not a flaw to hide. It is a parameter to choose. If your job runner is unreliable enough that two consecutive misses are plausible, six-hour windows are not small enough, and the right move is shorter windows or an alert that fires on the first miss, not the second.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Duplicates</div>
+    <h2>Recovery Is Where Double Counting Comes From</h2>
+    <p>Any time you add catch-up logic, you add a new way to send the same data twice. A run that processes a window, sends it, and then crashes before writing to the ledger will see that window as pending next time and send it again. For a metric that counts blockages, a duplicate is not harmless. It is a fake blockage.</p>
+    <p>The rules that kept this clean are not specific to Datadog:</p>
+    <ul class="bullet-list">
+      <li><span><strong>One record, one window.</strong> Fixed, half-open, UTC-aligned boundaries mean there is never a question about which window a record belongs to. Overlapping "safety margins" between windows are exactly how duplicates sneak in.</span></li>
+      <li><span><strong>Mark done after success, never before.</strong> If you mark first and the send fails, you have a gap. If you send first and crash before marking, you have a possible duplicate. Of the two, a possible duplicate is the one you can design around.</span></li>
+      <li><span><strong>Give every record a stable identity.</strong> Derive an ID from the source record itself, not from the run. Then a resent window carries the same IDs, and anything downstream can count distinct records instead of raw rows.</span></li>
+      <li><span><strong>Do not assume the sink deduplicates.</strong> Some do, for some data types, under some conditions. Read the docs for the exact endpoint you write to, and assume no deduplication unless they promise it.</span></li>
+    </ul>
+    <p>None of this needs a distributed transaction. A ledger with one row per window, written after each successful send, plus stable record IDs, gets you to "no gaps, no double counting" for a job like this. The ledger can be a database table or a small file in object storage. What matters is that it is the single source of truth for "which windows are done", and that the job never infers that from anywhere else, like the last run's timestamp.</p>
+  </section>
+
+  <section>
+    <div class="section-num">08 · Testing It</div>
+    <h2>Test The Clock, Not Just The Code</h2>
+    <p>The original daily job would have passed every test we were likely to write for it, because those tests would have used freshly created records. The bug lived in the relationship between the schedule and the sink, and you only see that if your tests control time.</p>
+    <p>So the useful tests for a windowed job are scenarios with a fake clock and a fake sink that enforces the same age rule as the real one:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Normal run.</strong> Clock just past a boundary. Exactly one window is processed and every record is accepted.</span></li>
+      <li><span><strong>One missed run.</strong> Skip a run. The next run processes two windows, oldest first, and the fake sink accepts all of it.</span></li>
+      <li><span><strong>Two missed runs.</strong> Skip two. The test should prove the job reports the window it can no longer fully deliver instead of silently sending part of it.</span></li>
+      <li><span><strong>Crash after send.</strong> Send succeeds, ledger write fails. The next run resends the same window and the distinct count stays the same.</span></li>
+      <li><span><strong>Boundary record.</strong> A record stamped exactly on a window boundary lands in one window only.</span></li>
+      <li><span><strong>Double trigger.</strong> Two runs start at the same moment. Only one processes each window - a lock or a conditional ledger write handles this.</span></li>
+    </ul>
+    <p>The fake sink is the important part. If it accepts any timestamp, your tests encode the same blind spot the original job had. Teach it the 18-hour rule and the daily schedule fails on day one of the test suite, which is exactly where you want to find out.</p>
+  </section>
+
+  <section>
+    <div class="section-num">09 · Tradeoffs</div>
+    <h2>Why Six Hours, And Not Hourly Or Streaming</h2>
+    <p>Six hours is not magic. It is the point where the headroom was comfortable and the extra machinery was still small. It helps to put the options side by side, using the same rule: a window closes at T, and the oldest record in it is one window-length old at send time.</p>
+
+    <table>
+      <thead><tr><th>Cadence</th><th>Oldest record on a normal run</th><th>Missed runs it absorbs</th><th>Runs per day</th></tr></thead>
+      <tbody>
+        <tr><td>Daily</td><td>24h+ (already past the edge)</td><td>None - it loses data on good days</td><td>1</td></tr>
+        <tr><td>Every 6 hours</td><td>About 6h</td><td>One comfortably, two at the edge</td><td>4</td></tr>
+        <tr><td>Hourly</td><td>About 1h</td><td>Many (well over a dozen)</td><td>24</td></tr>
+        <tr><td>Streaming</td><td>Seconds</td><td>Depends on the buffer</td><td>Always on</td></tr>
+      </tbody>
+    </table>
+
+    <p>Hourly buys a lot more headroom, but it also means 24 runs a day, 24 chances to page someone for a flaky source, and a lot more small requests. For a report that people read daily, that is a poor trade. Streaming is the right answer when the data is operational and someone acts on it within minutes. For a deployment-blockage report it would have been a new service to run and own, in exchange for freshness nobody needed.</p>
+    <p>Six-hour windows kept the job a batch job: same script, same scheduler, same mental model, with one ledger added. That matters. The best fix for an infrastructure bug is usually the smallest change that makes the failure impossible under normal conditions and loud under abnormal ones.</p>
+    <p>One real cost is worth naming. Four runs a day means four times the scheduler entries, logs and potential noise. A missed run now has to be distinguished from a slow one. That is why the alert should key on the ledger - "a closed window has been pending for more than one cycle" - rather than on individual run failures.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Ask How Old Your Data Is When It Lands</h2>
+    <ul class="bullet-list">
+      <li><span>Datadog drops log events stamped more than 18 hours in the past at intake. Events and CI pipeline events document the same 18-hour limit. Treat that as a contract, not a footnote.</span></li>
+      <li><span>A daily job sends records that can be over a day old. Because real activity clusters in working hours, far from a quiet run time, the loss is much larger than the uniform "one quarter" estimate. For us it was about 70%.</span></li>
+      <li><span>This failure is silent. Green runs, accepted requests, a rendering dashboard - and on a lower-is-better metric, the loss looks like improvement.</span></li>
+      <li><span>Count what you read, what you sent and what landed. One reconciliation number turns silent loss into a visible one.</span></li>
+      <li><span>Fixed, half-open, UTC-aligned windows give every record exactly one home. Six-hour windows leave about twelve hours of headroom.</span></li>
+      <li><span>Use a ledger of completed windows to catch up on missed runs, oldest first, and stop at the sink's cutoff. Know how many misses your design absorbs. Here it is one.</span></li>
+      <li><span>Mark windows done only after success, and give records stable IDs so a resend never double counts.</span></li>
+      <li><span>Test with a fake clock and a fake sink that enforces the real age rule.</span></li>
+    </ul>
+    <p>The thing I took away is a question I now ask before scheduling any job that writes into somebody else's system: <em>what is the oldest record this will ever try to send, and what does the other side do with it?</em> It takes five minutes to answer. The alternative is a dashboard that looks healthy because most of its data never arrived.</p>
+
+    <div class="footnote">The 18-hour cutoff and the roughly 70% figure come from a deployment-blockage reporting job on a large SaaS platform, measured before the job went live. The fix split processing into four six-hour windows designed to recover missed runs without gaps or duplicates. The ingestion limits described are from Datadog's public documentation for log, event and CI pipeline intake as of December 2026; check the docs for the exact endpoint you use, as limits differ between products. The code samples illustrate the approach and are not the production implementation.</div>
+  </section>
+
+</div>
+
+</body>
+</html>
