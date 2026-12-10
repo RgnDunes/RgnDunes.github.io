@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "owner-first-paging-replay-incidents",
+    title: "Before We Changed Who Gets Paged, We Replayed A Real Week. 6 Of 9 Incidents Belonged To Another Team First.",
+    description: "Frontend infrastructure kept getting paged first because the frontend is where failures surface. How 90 on-call engagements led to owner-first P1 paging, why ownership had to become executable data, and why replaying a real week of incidents came before any rule change.",
+    contentPath: "/blog/owner-first-paging-replay-incidents_article.html",
+    publishedAt: "2026-12-10",
+    tags: ["On-Call", "Incident Response", "Frontend Infrastructure", "Reliability", "Platform Engineering"],
+    readingTime: "~14 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "datadog-18-hour-window-daily-job",
     title: "A Daily Job Would Have Quietly Dropped 70% Of Our Records. The Culprit Was Datadog's 18-Hour Timestamp Window.",
     description: "Datadog drops timestamps older than 18 hours at intake. A once-a-day job would have silently lost about 70% of its records. Why the loss was invisible, and how four six-hour windows with a ledger recover missed runs without gaps or duplicates.",

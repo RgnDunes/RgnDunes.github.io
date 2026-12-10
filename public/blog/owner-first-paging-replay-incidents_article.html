@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Before We Changed Who Gets Paged, We Replayed A Real Week. 6 Of 9 Incidents Belonged To Another Team First.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="Frontend infrastructure kept getting paged first because the frontend is where failures surface. How 90 on-call engagements led to owner-first P1 paging, why ownership had to become executable data, and why replaying a real week of incidents came before any rule change." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Before We Changed Who Gets Paged, We Replayed A Real Week. 6 Of 9 Incidents Belonged To Another Team First." />
+<meta property="og:description" content="Frontend infrastructure kept getting paged first because the frontend is where failures surface. How 90 on-call engagements led to owner-first P1 paging, why ownership had to become executable data, and why replaying a real week of incidents came before any rule change." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1776702683574-f91f73a3cd26?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/owner-first-paging-replay-incidents" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Before We Changed Who Gets Paged, We Replayed A Real Week. 6 Of 9 Incidents Belonged To Another Team First." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1776702683574-f91f73a3cd26?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; On-Call</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1776702683574-f91f73a3cd26?w=1200&h=630&fit=crop&q=80" alt="A smartphone screen glowing in a dark room" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">On-Call &middot; Incident Response</div>
+  <h1>Before We Changed Who Gets Paged, We Replayed A Real Week. <em>6 Of 9 Incidents Belonged To Another Team First.</em></h1>
+  <p class="hero-sub">Frontend infrastructure kept getting paged first because the frontend is where failures show up. Here is how roughly 90 on-call engagements over 11 weeks led to an owner-first design for P1 paging, why the ownership data had to become executable first, and why we replayed history before trusting the new rules.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~14 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">On-Call</span>
+    <span class="tag">Incident Response</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Replay</div>
+    <h2>Nine Incidents, One Question: Who Should Have Been Woken First?</h2>
+    <p>There is a particular kind of on-call week where you spend most of your time not fixing things. You join the incident channel, confirm that the page is blank, confirm that the bundle loaded, confirm that the API behind it is the thing returning errors, and then you go and find the team that owns that API. By the time they arrive, you have done fifteen minutes of triage on a system you do not own and cannot change.</p>
+    <p>For the frontend infrastructure team I work on, that pattern was common enough that we stopped treating it as bad luck. We proposed a change: route P1 incidents to the team that owns the failing service first, and bring frontend infrastructure in as an escalation rather than as the default first responder. We called it owner-first paging.</p>
+    <p>Before anyone changed a single routing rule, we did one thing that turned out to be the most persuasive part of the whole proposal. We took a reference week of real P1 incidents and replayed each one through the new rules on paper. For every incident we asked a single question: under owner-first routing, who would the first page have gone to?</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">~90</div><div class="stat-label">On-call engagements analysed</div></div>
+      <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">Weeks of history</div></div>
+      <div class="stat-item"><div class="stat-num">9</div><div class="stat-label">P1 incidents in the reference week</div></div>
+      <div class="stat-item"><div class="stat-num">6</div><div class="stat-label">Would not have paged us first</div></div>
+    </div>
+
+    <p>Six of the nine would not have paged frontend infrastructure first. Not because the frontend was irrelevant to them, but because the frontend was where failures like these get <em>noticed</em>, not where they <em>live</em>.</p>
+    <p>This article is about how we got to that number and what it does and does not prove. The short version: paging is a routing problem, routing needs data, and the data was the hard part. The replay was cheap, and it is the step I would insist on next time.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · Where Failures Surface</div>
+    <h2>The Frontend Is The Smoke Detector, Not The Fire</h2>
+    <p>Almost every user-facing failure ends up as a browser symptom. A backend timeout becomes a spinner that never stops. A bad deploy of a shared service becomes a blank panel. An expired certificate somewhere becomes a failed fetch with a vague error in the console. A misconfigured CDN rule becomes a chunk that will not load. From the outside, all of these look like "the app is broken".</p>
+    <p>That makes the frontend an excellent detector and a terrible router. Synthetic checks, real-user monitoring and error tracking all live in the browser, so they are often the first alarms to fire. If your paging rules route by <em>where the alarm fired</em>, the team that owns the browser layer gets paged for the whole stack.</p>
+
+    <div class="pull-quote"><p>If you route pages by where the alarm fired, the team closest to the user gets paged for everyone's failures.</p></div>
+
+    <p>The cost is not only sleep. It is time to mitigation. The first responder on a P1 has two jobs: work out what is broken and get the people who can fix it into the room. When the first responder does not own the failing system, the second job takes longer, and nothing useful happens until it is done. Every minute of "let me find out who owns this" is a minute the actual owner is not looking at their own dashboards.</p>
+    <p>There is a quieter cost too. A team that is paged first for everything slowly becomes the team that is expected to know everything. Its runbooks fill up with other teams' systems. Its engineers learn to triage services they will never change. That knowledge is useful, but it is an expensive way to build it, and it hides the real gap: the organisation does not have a reliable answer to "who owns this?" at three in the morning.</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · Counting Engagements</div>
+    <h2>Eleven Weeks Of On-Call, Read Like Data</h2>
+    <p>The proposal did not start with paging rules. It started with a spreadsheet. I went back through roughly 90 on-call engagements across 11 weeks - pages, escalations and support requests that pulled the on-call engineer in - and read each one with the same few questions in mind.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Where did the alarm fire?</strong> Browser monitoring, a backend alert, a human report in a support channel.</span></li>
+      <li><span><strong>Where did the root cause turn out to be?</strong> Our systems, another team's service, shared infrastructure, or something outside the company.</span></li>
+      <li><span><strong>Who actually mitigated it?</strong> Not who joined the channel. Who made the change that stopped the bleeding.</span></li>
+      <li><span><strong>How long before the owning team was engaged?</strong> The gap between the first page and the first message from the team that could fix it.</span></li>
+    </ul>
+    <p>Reading engagements this way changes how you see an on-call rotation. "We were paged 90 times" is a workload number. "We were paged first for incidents we did not own, and the owners joined later" is a routing problem, and routing problems have fixes.</p>
+    <p>A related piece of work made this analysis possible without weeks of manual digging. We had already replaced our weekly manual on-call report with a Buildkite job backed by the Slack API. It categorises 50+ support queries and reports response time, the requester's timezone, ownership and trends. It saves one to two hours of somebody's week, but the bigger win was that ownership became a column in the data rather than a feeling.</p>
+
+    <div class="callout">
+      <div class="callout-label">What I would do first</div>
+      <p>Before you argue about paging policy, classify a few weeks of engagements by "where it surfaced" versus "where it lived". If those two columns mostly match, your routing is fine and the problem is volume. If they mostly do not, you have a routing problem, and no amount of runbook polishing will fix it.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">04 · The Proposal</div>
+    <h2>Owner-First Paging, Stated Plainly</h2>
+    <p>The rule we designed for P1 incidents is simple to say. When an alert fires, resolve the failing service to its owning team and page that team's on-call first. Frontend infrastructure gets paged first only when the failing component is one we own. For everything else we are an escalation path: brought in if the owner does not acknowledge in time, or if the owner asks for help with something browser-specific.</p>
+    <p>Saying it is easy. Making it safe needs three things that most organisations only half have.</p>
+    <ul class="bullet-list">
+      <li><span><strong>A way to resolve "failing thing" to "owning team" automatically.</strong> If a human has to look it up during the incident, you have just moved the triage step, not removed it.</span></li>
+      <li><span><strong>An escalation chain with timeouts.</strong> Owner-first must never become owner-only. If the owner's on-call does not acknowledge, the page has to move on without anyone deciding to move it.</span></li>
+      <li><span><strong>A safe default for the unknown.</strong> Some alerts will not map cleanly to one owner. Those need a defined fallback - not silence, and not "page everyone".</span></li>
+    </ul>
+
+    <div class="arch-title">Owner-first routing for a P1 alert</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Alert fires</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Resolve service to owner</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Page owning team</div>
+      </div>
+      <div class="flow-bend"></div>
+      <div class="flow">
+        <div class="flow-node red">No ack in time</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Escalate to secondary</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Frontend infra if browser-side</div>
+      </div>
+    </div>
+
+    <p>Here is the shape of the routing decision, as an illustration rather than our production code:</p>
+
+    <div class="code-block">
+      <div class="code-label">route-p1.ts (illustrative)</div>
+<pre><span class="code-kw">type</span> <span class="code-var">Route</span> = { <span class="code-var">first</span>: <span class="code-kw">string</span>; <span class="code-var">escalation</span>: <span class="code-kw">string</span>[]; <span class="code-var">reason</span>: <span class="code-kw">string</span> };
+
+<span class="code-kw">export function</span> <span class="code-fn">routeP1</span>(<span class="code-var">alert</span>: <span class="code-var">Alert</span>, <span class="code-var">owners</span>: <span class="code-var">OwnershipIndex</span>): <span class="code-var">Route</span> {
+  <span class="code-kw">const</span> <span class="code-var">owner</span> = <span class="code-var">owners</span>.<span class="code-fn">resolve</span>(<span class="code-var">alert</span>.<span class="code-var">service</span>);
+
+  <span class="code-kw">if</span> (!<span class="code-var">owner</span>) {
+    <span class="code-cmt">// Unknown owner: use a defined fallback, never silence.</span>
+    <span class="code-kw">return</span> { <span class="code-var">first</span>: <span class="code-str">"incident-commander"</span>, <span class="code-var">escalation</span>: [<span class="code-str">"frontend-infra"</span>], <span class="code-var">reason</span>: <span class="code-str">"no-owner"</span> };
+  }
+
+  <span class="code-kw">return</span> {
+    <span class="code-var">first</span>: <span class="code-var">owner</span>.<span class="code-var">onCall</span>,
+    <span class="code-var">escalation</span>: [<span class="code-var">owner</span>.<span class="code-var">secondary</span>, <span class="code-str">"frontend-infra"</span>].<span class="code-fn">filter</span>((<span class="code-var">t</span>) =&gt; <span class="code-var">t</span> !== <span class="code-var">owner</span>.<span class="code-var">onCall</span>),
+    <span class="code-var">reason</span>: <span class="code-str">"owner-first"</span>,
+  };
+}</pre>
+    </div>
+
+    <p>Notice where all the difficulty is hiding: in <code>owners.resolve</code>. The routing function is ten lines. The index it depends on is the project.</p>
+  </section>
+
+  <section>
+    <div class="section-num">05 · Ownership As Data</div>
+    <h2>You Cannot Page An Owner You Cannot Look Up</h2>
+    <p>When we started, service ownership existed, but it was scattered. Backend, frontend and mobile repositories each kept their own version of "who owns what", in their own format. Scattered ownership data rots in predictable ways: teams get renamed or merged, one copy gets updated and another does not, and a service quietly ends up with two answers to the same question.</p>
+    <p>That is fine for a human who can ask around. It is not fine for a paging rule that has to make a decision in milliseconds while the person who could clarify it is asleep.</p>
+    <p>So before owner-first paging could be more than a slide, ownership had to become <strong>executable metadata</strong>: one source of truth, in one format, that tools could read and trust. The work was mostly unglamorous.</p>
+    <ul class="bullet-list">
+      <li><span>Consolidating ownership metadata from the backend, frontend and mobile repositories into a single source of truth.</span></li>
+      <li><span>Updating every consumer to read from it - Python services, JavaScript tooling and Terraform configuration all had their own readers, and each had to move.</span></li>
+      <li><span>Removing the old fields so nobody could keep writing to the stale copies out of habit.</span></li>
+    </ul>
+
+    <div class="highlight-box"><strong>Ownership data is production data.</strong>The moment a paging rule reads it, a typo in an ownership file can page the wrong person during an outage, or page nobody. Treat changes to it with the same care as changes to an alert threshold.</div>
+
+    <p>The part that takes longest is the consumers. Ownership was not read by one tool but by several, across three languages and an infrastructure-as-code layer. Every one of those readers was a reason the data mattered, and every one was a place where an old code path could quietly keep the stale copy alive. A migration like this is not done when the new file exists. It is done when nothing reads the old one.</p>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Guardrails</div>
+    <h2>The Checks That Keep Ownership Honest</h2>
+    <p>A single source of truth has a downside: a single bad change now breaks everything at once. So the consolidation came with checks that run on every change to the ownership data. Three of them carry most of the weight.</p>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>What it catches</th><th>Why it matters for paging</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mass deletion</td><td>A change that removes an unusual number of entries at once</td><td>A bad merge or script could silently unassign dozens of services, sending their pages to the fallback</td></tr>
+        <tr><td>Missing owner</td><td>A service entry with no owning team</td><td>An unowned service cannot be routed owner-first</td></tr>
+        <tr><td>Reintroduced fields</td><td>Old, removed ownership fields appearing again</td><td>Stops the stale copies from coming back through copy-paste or an old branch</td></tr>
+      </tbody>
+    </table>
+    <p>Here is roughly what the mass-deletion check looks like. Again, this is a sketch of the idea, not the real implementation:</p>
+
+    <div class="code-block">
+      <div class="code-label">check-ownership.ts (illustrative)</div>
+<pre><span class="code-kw">const</span> <span class="code-var">MAX_REMOVED</span> = <span class="code-num">5</span>;
+
+<span class="code-kw">export function</span> <span class="code-fn">checkOwnership</span>(<span class="code-var">before</span>: <span class="code-var">Entry</span>[], <span class="code-var">after</span>: <span class="code-var">Entry</span>[]): <span class="code-kw">string</span>[] {
+  <span class="code-kw">const</span> <span class="code-var">errors</span>: <span class="code-kw">string</span>[] = [];
+  <span class="code-kw">const</span> <span class="code-var">kept</span> = <span class="code-kw">new</span> <span class="code-fn">Set</span>(<span class="code-var">after</span>.<span class="code-fn">map</span>((<span class="code-var">e</span>) =&gt; <span class="code-var">e</span>.<span class="code-var">service</span>));
+  <span class="code-kw">const</span> <span class="code-var">removed</span> = <span class="code-var">before</span>.<span class="code-fn">filter</span>((<span class="code-var">e</span>) =&gt; !<span class="code-var">kept</span>.<span class="code-fn">has</span>(<span class="code-var">e</span>.<span class="code-var">service</span>));
+
+  <span class="code-kw">if</span> (<span class="code-var">removed</span>.<span class="code-var">length</span> &gt; <span class="code-var">MAX_REMOVED</span>) {
+    <span class="code-var">errors</span>.<span class="code-fn">push</span>(<span class="code-str">`</span>${<span class="code-var">removed</span>.<span class="code-var">length</span>}<span class="code-str"> services removed in one change - needs explicit approval`</span>);
+  }
+  <span class="code-kw">for</span> (<span class="code-kw">const</span> <span class="code-var">e</span> <span class="code-kw">of</span> <span class="code-var">after</span>) {
+    <span class="code-kw">if</span> (!<span class="code-var">e</span>.<span class="code-var">owner</span>) <span class="code-var">errors</span>.<span class="code-fn">push</span>(<span class="code-str">`</span>${<span class="code-var">e</span>.<span class="code-var">service</span>}<span class="code-str"> has no owner`</span>);
+  }
+  <span class="code-kw">return</span> <span class="code-var">errors</span>;
+}</pre>
+    </div>
+
+    <p>None of these checks is clever. Their value is that they fail loudly at review time, when a human is awake and the fix is a one-line revert, instead of at incident time, when the symptom is "the page went to the wrong team" and nobody knows why.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Replaying History</div>
+    <h2>Run The New Rules Against Last Month Before Next Month</h2>
+    <p>Here is the step I want more teams to steal. Changing paging rules is a change to a production system that only matters during the worst hours of the year. You cannot load-test it. You cannot canary it in the normal sense. But you can replay it.</p>
+    <p>The method was deliberately low-tech. Take a reference week of real P1 incidents. For each one, record the service that turned out to be failing and the team that actually mitigated it. Then feed the failing service through the proposed routing rules and write down who the first page would have gone to. Compare that with who was actually paged first.</p>
+
+    <div class="code-block">
+      <div class="code-label">replay.ts (illustrative)</div>
+<pre><span class="code-kw">for</span> (<span class="code-kw">const</span> <span class="code-var">incident</span> <span class="code-kw">of</span> <span class="code-var">referenceWeek</span>) {
+  <span class="code-kw">const</span> <span class="code-var">proposed</span> = <span class="code-fn">routeP1</span>({ <span class="code-var">service</span>: <span class="code-var">incident</span>.<span class="code-var">failingService</span> }, <span class="code-var">owners</span>);
+  <span class="code-var">rows</span>.<span class="code-fn">push</span>({
+    <span class="code-var">id</span>: <span class="code-var">incident</span>.<span class="code-var">id</span>,
+    <span class="code-var">actualFirst</span>: <span class="code-var">incident</span>.<span class="code-var">firstPaged</span>,
+    <span class="code-var">proposedFirst</span>: <span class="code-var">proposed</span>.<span class="code-var">first</span>,
+    <span class="code-var">mitigatedBy</span>: <span class="code-var">incident</span>.<span class="code-var">mitigatedBy</span>,
+  });
+}</pre>
+    </div>
+
+    <p>The result for our reference week:</p>
+    <table>
+      <thead>
+        <tr><th>Outcome under owner-first routing</th><th>Incidents</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>First page goes to frontend infrastructure</td><td>3</td></tr>
+        <tr><td>First page goes to another owning team</td><td>6</td></tr>
+        <tr><td>Total P1 incidents in the reference week</td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p>Two things made this more convincing than any argument about principles. First, it used incidents everyone in the room remembered, so nobody could dismiss it as a hypothetical. Second, it showed the mechanism working incident by incident: for each of the six, you could point at the owning team and ask whether they would rather have heard first or fifteen minutes later.</p>
+
+    <div class="pull-quote"><p>You cannot load-test a paging rule. You can replay it against the incidents you already had.</p></div>
+
+    <p>The replay also tested the data. Every incident where the failing service did not resolve cleanly to an owner was a bug report against the ownership metadata, found on a quiet afternoon instead of during an outage.</p>
+  </section>
+
+  <section>
+    <div class="section-num">08 · What It Does Not Prove</div>
+    <h2>A Replay Is Evidence, Not A Guarantee</h2>
+    <p>I want to be careful here, because "6 of 9" is the kind of number that gets quoted without its caveats. Here is what the replay does not tell you.</p>
+    <ul class="bullet-list">
+      <li><span><strong>One week is a small sample.</strong> Nine incidents is enough to show the shape of the problem, not to estimate a rate. Reading it alongside the longer 11-week history helps check that the week is not an outlier, but it is still one organisation's history.</span></li>
+      <li><span><strong>Hindsight makes attribution look easy.</strong> In the replay we knew which service was failing. At incident time, the alert may point at a symptom, not the cause. Owner-first routing is only as good as the mapping from alert to service, and that mapping is weakest exactly when the failure is novel.</span></li>
+      <li><span><strong>It measures who gets paged, not how fast things get fixed.</strong> Paging the owner first should shorten the time to engage the right people. Whether it shortens time to mitigation is a separate measurement, and it has to be made after the change, not inferred from the replay.</span></li>
+      <li><span><strong>Shifting pages shifts load.</strong> Six fewer first pages for one team are six more for others. That only works if those teams agree, staff their rotations for it, and see the same evidence.</span></li>
+    </ul>
+
+    <div class="callout warning">
+      <div class="callout-label">The failure mode to design against</div>
+      <p>The worst outcome of owner-first paging is not paging the wrong team. It is paging a team that does not acknowledge, while the team that used to respond out of habit no longer gets paged at all. Escalation timeouts are not an optional extra. They are what makes the design safe to try.</p>
+    </div>
+
+    <p>So the honest framing of the result is narrow: under the proposed rules, for a representative week, most P1 first pages would have gone to the team that owned the failing system. That is a strong reason to make the change carefully. It is not, by itself, a measured improvement in incident response.</p>
+  </section>
+
+  <section>
+    <div class="section-num">09 · When Not To Copy This</div>
+    <h2>Owner-First Is Not Always The Right Default</h2>
+    <p>There are organisations where this design would make things worse, and it is worth naming them.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Small teams with shared on-call.</strong> If the same five people own everything, routing by owner adds machinery and saves nothing.</span></li>
+      <li><span><strong>Weak ownership data.</strong> If you cannot say who owns most services today, owner-first paging will route a large share of incidents to the fallback. Fix the data first. The routing is the easy part.</span></li>
+      <li><span><strong>Platform-wide failures.</strong> When the CDN, DNS or the identity provider goes down, everything breaks at once and there is no single owning team for the symptoms. Those need a separate path, usually straight to an incident commander.</span></li>
+      <li><span><strong>Teams that lack the skills to triage browser symptoms.</strong> If an owning team cannot tell a failed chunk load from a failed API call, paging them first may slow the first diagnosis. Pair the change with simple runbooks for the common browser-side signals.</span></li>
+    </ul>
+    <p>The deeper point is that paging policy reflects how an organisation divides responsibility. Owner-first routing works when ownership is real: written down, kept current, and accepted by the teams named in it. Where it is not, the first project is not a new paging rule. It is making ownership true.</p>
+    <p>For a frontend infrastructure team in particular, there is an identity question underneath. Being paged first for everything feels important. It is also a sign that the rest of the organisation is using you as a router. Getting out of that role is not about doing less. It is about making sure the people who can fix a system hear about it first.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Route Pages To Owners, And Prove It On Old Incidents First</h2>
+    <ul class="bullet-list">
+      <li><span>The frontend is where most failures become visible. Routing pages by where the alarm fired makes the browser-layer team the default first responder for the whole stack.</span></li>
+      <li><span>Read a few weeks of on-call engagements with two columns: where it surfaced, and where it lived. A large gap between them is a routing problem.</span></li>
+      <li><span>Owner-first paging needs an automatic owner lookup, an escalation chain with timeouts, and a defined fallback for alerts with no clear owner.</span></li>
+      <li><span>Ownership has to be executable data: one source of truth, every consumer migrated, old fields removed.</span></li>
+      <li><span>Guard the ownership data with checks for mass deletion, missing owners and reintroduced fields. It is production data now.</span></li>
+      <li><span>Replay a real week of incidents through the new rules before changing anything. In ours, 6 of 9 P1 incidents would not have paged frontend infrastructure first.</span></li>
+      <li><span>Treat the replay as evidence, not proof. Measure time to engage and time to mitigation after the change.</span></li>
+    </ul>
+    <p>If I had to keep one habit from this work, it would be the replay. It costs an afternoon, it uses incidents people already remember, and it turns an argument about principles into a list of specific pages that should have gone somewhere else.</p>
+
+    <div class="footnote">The figures in this article - roughly 90 on-call engagements across 11 weeks, a reference week of 9 P1 incidents of which 6 would not have paged frontend infrastructure first, and a weekly report covering 50+ support queries that saves 1-2 hours a week - come from frontend infrastructure on-call work at a large SaaS platform. The 6 of 9 result comes from replaying historical incidents through the proposed owner-first rules; it is not a measurement taken after a rollout. The code samples illustrate the approach and are not the production implementation. Cover photo by ᛟᛞᚨᛚᚹ on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>
