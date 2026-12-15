@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Our Developer CLI Assumed It Always Ran From The Repo Root. Independently Deployed Apps Do Not Live There.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="Moving an internal CLI into the frontend monorepo exposed a quiet assumption: that it always ran from the repository root. The four meanings of &quot;where am I&quot;, finding the root on purpose, resolving binaries and config, and why fixing it took function coverage to about 100%." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Our Developer CLI Assumed It Always Ran From The Repo Root. Independently Deployed Apps Do Not Live There." />
+<meta property="og:description" content="Moving an internal CLI into the frontend monorepo exposed a quiet assumption: that it always ran from the repository root. The four meanings of &quot;where am I&quot;, finding the root on purpose, resolving binaries and config, and why fixing it took function coverage to about 100%." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1787374335712-823b4fa630e7?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/developer-cli-repo-root-assumption" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Our Developer CLI Assumed It Always Ran From The Repo Root. Independently Deployed Apps Do Not Live There." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1787374335712-823b4fa630e7?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; Developer Tooling</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1787374335712-823b4fa630e7?w=1200&h=630&fit=crop&q=80" alt="A laptop screen showing a terminal window with system information" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Developer Tooling &middot; Monorepos</div>
+  <h1>Our Developer CLI Assumed It Always Ran From The Repo Root. <em>Independently Deployed Apps Do Not Live There.</em></h1>
+  <p class="hero-sub">Moving an internal CLI into the main frontend monorepo was supposed to be a file move. It turned into a lesson about the difference between where a command is run, where its code lives and where the repository starts - and why getting function coverage to roughly 100% depended on fixing exactly that.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~13 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">Developer Tooling</span>
+    <span class="tag">Monorepos</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Move</div>
+    <h2>A File Move That Was Not A File Move</h2>
+    <p>Most frontend organisations above a certain size end up with an internal developer CLI. It starts as a couple of scripts - generate a component, run the local stack, check a config - and slowly becomes the front door to the codebase. Ours was no different, except that it lived in its own repository, a step removed from the code it operated on.</p>
+    <p>The plan was to move it into the main frontend monorepo. The reasons were ordinary and good: the CLI and the code it touched would change in the same pull request, be reviewed by the same people and be tested against the same commit. No more version skew between "the tool" and "the thing the tool expects".</p>
+    <p>Moving the code was easy. Making it work everywhere it was now expected to work was not. The CLI had a quiet assumption baked into it, the same one I now look for first in any internal tool: <strong>it assumed it was always run from the root of the repository</strong>.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">1</div><div class="stat-label">Assumption: cwd is the repo root</div></div>
+      <div class="stat-item"><div class="stat-num">~100%</div><div class="stat-label">Function coverage after the move</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Different meanings of "where am I"</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Places every command must work from</div></div>
+    </div>
+
+    <p>For as long as everyone ran the CLI from the top of the repo, the assumption was invisible. Independently deployed apps broke it. An app that is built and deployed on its own runs its tooling from its own directory, and from there the CLI could not reliably find the shared configuration and binaries it needed.</p>
+    <p>This article is about that assumption: what it looks like in code, why it survives for so long, what replaced it, and how removing it is also what made the CLI properly testable.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · The Assumption</div>
+    <h2>What "Run It From The Root" Looks Like In Code</h2>
+    <p>Nobody writes "this tool must be run from the repo root" in a design doc. The assumption arrives one convenient line at a time. Here is the pattern, simplified:</p>
+
+    <div class="code-block">
+      <div class="code-label">config.ts (the pattern to look for)</div>
+<pre><span class="code-kw">import</span> <span class="code-var">path</span> <span class="code-kw">from</span> <span class="code-str">"node:path"</span>;
+
+<span class="code-cmt">// Works only when the shell happens to be at the repo root.</span>
+<span class="code-kw">const</span> <span class="code-var">configPath</span> = <span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">process</span>.<span class="code-fn">cwd</span>(), <span class="code-str">"tooling/shared.config.json"</span>);
+<span class="code-kw">const</span> <span class="code-var">lintBin</span> = <span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">process</span>.<span class="code-fn">cwd</span>(), <span class="code-str">"node_modules/.bin/eslint"</span>);</pre>
+    </div>
+
+    <p>Each line is reasonable on its own. <code>process.cwd()</code> is the first thing most people reach for when they need "the project". In a single-package repository it is usually right, because the project root and the place you run commands from are the same directory.</p>
+    <p>In a monorepo they stop being the same. An engineer working on one app <code>cd</code>s into that app. A CI job for an independently deployed app checks out the repository and runs from the app's directory. A package script runs wherever the package manager decides to run it. In all of these, <code>process.cwd()</code> is a perfectly valid directory. It is just not the one the code was written for.</p>
+
+    <div class="pull-quote"><p>process.cwd() answers "where was I started?" Most tooling code actually wants to know "where does this repository begin?"</p></div>
+
+    <p>The failure is also rarely loud. A missing config file is often treated as "use the defaults". A missing binary path produces an error that names a file, not the real cause. So the symptom looks like "the CLI behaves differently in this app" rather than "the CLI is looking in the wrong place", and people work around it - by running it from the root, which hides the problem again.</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · Four Questions</div>
+    <h2>"Where Am I?" Has Four Different Answers</h2>
+    <p>The fix started with naming things. "The current directory" was being used for four different ideas, and each has its own correct source in Node.js.</p>
+    <table>
+      <thead>
+        <tr><th>Question</th><th>Where the answer comes from</th><th>Use it for</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Where was the command started?</td><td><code>process.cwd()</code>, or <code>INIT_CWD</code> inside an npm script</td><td>Interpreting relative paths the user typed</td></tr>
+        <tr><td>Where does the CLI's own code live?</td><td><code>__dirname</code>, or <code>import.meta.dirname</code> in ES modules</td><td>Templates and assets that ship with the CLI</td></tr>
+        <tr><td>Which app or package am I operating on?</td><td>Nearest <code>package.json</code> walking up from the start directory</td><td>App-level configuration</td></tr>
+        <tr><td>Where does the repository begin?</td><td>A root marker found by walking up</td><td>Shared configuration and workspace-wide tools</td></tr>
+      </tbody>
+    </table>
+    <p>Two details here catch people out. First, npm runs package scripts from the package's own directory, not from wherever you typed the command. The npm documentation is explicit that if a script needs the directory you were actually in, it should read the <code>INIT_CWD</code> environment variable. So inside an npm script, <code>process.cwd()</code> already does not mean "where the user was".</p>
+    <p>Second, <code>import.meta.dirname</code> only exists in newer Node.js versions (it landed in the 20.x line). On older runtimes in ES modules you derive it from <code>import.meta.url</code> with <code>fileURLToPath</code>. Either way, it describes where the CLI's files are, which in a monorepo can be a symlinked workspace package or a hoisted copy under <code>node_modules</code> - another reason not to treat it as the repository root.</p>
+
+    <div class="callout">
+      <div class="callout-label">The rule we ended up with</div>
+      <p>Every path in the CLI must say which of the four questions it is answering. If a function cannot say, it is not allowed to build a path.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">04 · Finding The Root</div>
+    <h2>Walk Up Until You Find A Marker</h2>
+    <p>The replacement for "assume cwd is the root" is old and boring: start from a directory and walk up the tree until you find a file that only exists at the repository root. Package managers and build tools do versions of this all the time.</p>
+
+    <div class="code-block">
+      <div class="code-label">find-root.ts (illustrative)</div>
+<pre><span class="code-kw">import</span> { <span class="code-var">existsSync</span> } <span class="code-kw">from</span> <span class="code-str">"node:fs"</span>;
+<span class="code-kw">import</span> <span class="code-var">path</span> <span class="code-kw">from</span> <span class="code-str">"node:path"</span>;
+
+<span class="code-kw">export function</span> <span class="code-fn">findRepoRoot</span>(<span class="code-var">start</span>: <span class="code-kw">string</span>, <span class="code-var">marker</span> = <span class="code-str">"tooling.root.json"</span>): <span class="code-kw">string</span> {
+  <span class="code-kw">let</span> <span class="code-var">dir</span> = <span class="code-var">path</span>.<span class="code-fn">resolve</span>(<span class="code-var">start</span>);
+  <span class="code-kw">while</span> (<span class="code-kw">true</span>) {
+    <span class="code-kw">if</span> (<span class="code-fn">existsSync</span>(<span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">dir</span>, <span class="code-var">marker</span>))) <span class="code-kw">return</span> <span class="code-var">dir</span>;
+    <span class="code-kw">const</span> <span class="code-var">parent</span> = <span class="code-var">path</span>.<span class="code-fn">dirname</span>(<span class="code-var">dir</span>);
+    <span class="code-kw">if</span> (<span class="code-var">parent</span> === <span class="code-var">dir</span>) {
+      <span class="code-kw">throw new</span> <span class="code-fn">Error</span>(<span class="code-str">`No </span>${<span class="code-var">marker</span>}<span class="code-str"> above </span>${<span class="code-var">start</span>}<span class="code-str"> - is this inside the monorepo?`</span>);
+    }
+    <span class="code-var">dir</span> = <span class="code-var">parent</span>;
+  }
+}</pre>
+    </div>
+
+    <p>Three choices in that small function matter more than they look.</p>
+    <ul class="bullet-list">
+      <li><span><strong>The marker is explicit.</strong> Walking up to the first <code>package.json</code> finds the nearest package, not the root. Walking up to a lockfile works in some setups and not others. A file whose only job is to mark the root removes the guesswork.</span></li>
+      <li><span><strong>The start directory is a parameter.</strong> The function never calls <code>process.cwd()</code> itself. The caller decides where to start, which is what makes it testable.</span></li>
+      <li><span><strong>Failure is loud and specific.</strong> If there is no root, the CLI says so, with the directory it started from. Silently falling back to defaults is how the original bug stayed hidden.</span></li>
+    </ul>
+    <p>Why not <code>git rev-parse --show-toplevel</code>? It is a fine answer on a developer laptop. But build and deploy environments do not always have a usable <code>.git</code> directory - some pipelines export a source tree or copy only what a build needs - and shelling out to git for a path lookup adds a dependency on the environment that a file check does not have.</p>
+  </section>
+
+  <section>
+    <div class="section-num">05 · Binaries</div>
+    <h2>Do Not Hard-Code node_modules/.bin</h2>
+    <p>The second half of the problem was binaries. The CLI wrapped several tools - linters, formatters, bundler commands - and found them by building a path to <code>node_modules/.bin</code> under the current directory.</p>
+    <p>In a workspace, where a dependency is installed depends on the package manager, its settings and whether versions conflict. A tool might be hoisted to the root <code>node_modules</code>, installed under one app or reachable only through a symlink. A path that assumes one layout is a path that breaks when the layout changes, and layouts change whenever someone adds a dependency with a conflicting version.</p>
+    <p>The more durable approach is to ask Node's resolver where a package lives, starting from the directory you are operating on, and derive the binary from the package's own metadata:</p>
+
+    <div class="code-block">
+      <div class="code-label">resolve-bin.ts (illustrative)</div>
+<pre><span class="code-kw">import</span> { <span class="code-var">createRequire</span> } <span class="code-kw">from</span> <span class="code-str">"node:module"</span>;
+<span class="code-kw">import</span> <span class="code-var">path</span> <span class="code-kw">from</span> <span class="code-str">"node:path"</span>;
+
+<span class="code-kw">export function</span> <span class="code-fn">resolveBin</span>(<span class="code-var">pkg</span>: <span class="code-kw">string</span>, <span class="code-var">bin</span>: <span class="code-kw">string</span>, <span class="code-var">fromDir</span>: <span class="code-kw">string</span>): <span class="code-kw">string</span> {
+  <span class="code-kw">const</span> <span class="code-var">req</span> = <span class="code-fn">createRequire</span>(<span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">fromDir</span>, <span class="code-str">"noop.js"</span>));
+  <span class="code-kw">const</span> <span class="code-var">manifestPath</span> = <span class="code-var">req</span>.<span class="code-fn">resolve</span>(<span class="code-str">`</span>${<span class="code-var">pkg</span>}<span class="code-str">/package.json`</span>);
+  <span class="code-kw">const</span> <span class="code-var">manifest</span> = <span class="code-fn">req</span>(<span class="code-var">manifestPath</span>);
+  <span class="code-kw">const</span> <span class="code-var">rel</span> = <span class="code-kw">typeof</span> <span class="code-var">manifest</span>.<span class="code-var">bin</span> === <span class="code-str">"string"</span> ? <span class="code-var">manifest</span>.<span class="code-var">bin</span> : <span class="code-var">manifest</span>.<span class="code-var">bin</span>[<span class="code-var">bin</span>];
+  <span class="code-kw">return</span> <span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">path</span>.<span class="code-fn">dirname</span>(<span class="code-var">manifestPath</span>), <span class="code-var">rel</span>);
+}</pre>
+    </div>
+
+    <p>This walks the same <code>node_modules</code> lookup chain Node uses for imports, so it finds the copy that app would actually load. One caveat is worth knowing: a package with an <code>exports</code> map that does not expose <code>./package.json</code> will refuse that subpath. For those, resolve the package's main entry and walk up to its manifest instead, or fall back to the package manager's own exec command.</p>
+
+    <div class="highlight-box"><strong>Resolve from the app, not from the CLI.</strong>The starting directory for resolution should be the app being operated on. Resolving from the CLI's own location finds the CLI's copy of a tool, which may be a different version from the one the app pins.</div>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Configuration</div>
+    <h2>Shared Config Needs An Explicit Order</h2>
+    <p>Once the CLI could find both the app and the repository root, configuration became a question of precedence. Shared defaults live at the root. An independently deployed app may need to override some of them. A developer may need to override both for one run.</p>
+    <p>The order we settled on is the common one, written down so nobody has to guess:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Command-line flags</strong> win for that invocation only.</span></li>
+      <li><span><strong>App-level config</strong>, found next to the nearest <code>package.json</code>, overrides shared values for that app.</span></li>
+      <li><span><strong>Root config</strong>, found via the root marker, holds the shared defaults.</span></li>
+      <li><span><strong>Built-in defaults</strong> ship with the CLI and apply only when nothing else sets a value.</span></li>
+    </ul>
+
+    <div class="arch-title">How the CLI resolves a setting</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Flags</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">App config</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Root config</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Built-in defaults</div>
+      </div>
+    </div>
+
+    <p>The precedence itself is not interesting. What makes it work is visibility. A <code>--debug</code> style output that prints which files were found, in which order, and which one supplied each value turns a whole class of "works on my machine" conversations into a one-line answer. When the CLI cannot find a file it expected, it should say where it looked.</p>
+    <p>The other rule: missing shared configuration is an error, not a cue to use defaults. Defaults are for values nobody set, not for files nobody found. Treating those two as the same thing is exactly how a CLI running from the wrong directory can appear to work while doing something different.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Testability</div>
+    <h2>Why Coverage Went Up Once The Root Assumption Went Away</h2>
+    <p>As part of the move, we raised the CLI's function coverage to approximately 100%. That number sounds like a testing story. It is really a design story, and the root assumption was the main obstacle.</p>
+    <p>Code that calls <code>process.cwd()</code> deep inside a helper is awkward to test. You either change the process's working directory during the test, which leaks between tests and makes them order-dependent, or you leave that function untested. Many internal CLIs quietly take the second option, which is why their coverage reports have holes in exactly the code that touches the file system.</p>
+    <p>Once every function took its starting directory as a parameter, testing became ordinary. Each test builds a small fake repository in a temporary directory - a root marker, an app folder, maybe a config file or a stub package - and calls the function with an explicit path.</p>
+
+    <div class="code-block">
+      <div class="code-label">find-root.test.ts (illustrative)</div>
+<pre><span class="code-fn">test</span>(<span class="code-str">"finds the root from a nested app"</span>, () =&gt; {
+  <span class="code-kw">const</span> <span class="code-var">repo</span> = <span class="code-fn">makeTempRepo</span>({ <span class="code-str">"tooling.root.json"</span>: <span class="code-str">"{}"</span>, <span class="code-str">"apps/billing/package.json"</span>: <span class="code-str">"{}"</span> });
+  <span class="code-fn">expect</span>(<span class="code-fn">findRepoRoot</span>(<span class="code-var">path</span>.<span class="code-fn">join</span>(<span class="code-var">repo</span>, <span class="code-str">"apps/billing"</span>))).<span class="code-fn">toBe</span>(<span class="code-var">repo</span>);
+});
+
+<span class="code-fn">test</span>(<span class="code-str">"fails loudly outside the monorepo"</span>, () =&gt; {
+  <span class="code-kw">const</span> <span class="code-var">dir</span> = <span class="code-fn">makeTempRepo</span>({ <span class="code-str">"package.json"</span>: <span class="code-str">"{}"</span> });
+  <span class="code-fn">expect</span>(() =&gt; <span class="code-fn">findRepoRoot</span>(<span class="code-var">dir</span>)).<span class="code-fn">toThrow</span>(<span class="code-str">/is this inside the monorepo/</span>);
+});</pre>
+    </div>
+
+    <p>The scenario that matters most - "run from an independently deployed app's directory" - became a test case rather than a manual check. So did "run from the root", "run from a nested folder inside an app" and "run outside the repository entirely".</p>
+
+    <div class="callout warning">
+      <div class="callout-label">A caveat about the number</div>
+      <p>Function coverage tells you every function was called by some test. It does not tell you every branch or every environment was exercised. Near-complete function coverage was a useful floor for a tool many engineers depend on, not proof that it is correct everywhere.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">08 · Living In The Monorepo</div>
+    <h2>What Changes When The Tool Lives Next To Its Users</h2>
+    <p>Fixing the path handling made the move possible. Living in the monorepo changed how the CLI evolves.</p>
+    <p>The biggest difference is that a change to the CLI and a change to the code it operates on can land together. When a shared config format changes, the reader in the CLI and the files it reads move in one reviewed commit. There is no window where the published tool expects one shape and the repository has another.</p>
+    <p>It also changes who notices problems. A separate repository has a separate set of reviewers and a separate CI. Inside the monorepo, the CLI's tests run in the same pipeline as everything else, so a change elsewhere that breaks an assumption the CLI depends on shows up before it merges.</p>
+    <p>There are costs too, and they are worth naming:</p>
+    <ul class="bullet-list">
+      <li><span><strong>The CLI now ships with the repository's dependency decisions.</strong> Upgrading a shared dependency upgrades it for the tool as well, whether or not the tool was ready.</span></li>
+      <li><span><strong>Bad changes reach everyone faster.</strong> With no release step between a merge and the tool engineers run, tests have to carry the weight a release process used to carry.</span></li>
+      <li><span><strong>Apps deployed on their own still need a stable contract.</strong> They depend on the CLI's behaviour from their own directory, so that behaviour has to be treated as an interface, not an implementation detail.</span></li>
+    </ul>
+    <p>On balance, for a tool whose whole job is to operate on this one codebase, the trade is clearly worth it. For a tool used across many unrelated repositories, a separately versioned package is often still the better home.</p>
+  </section>
+
+  <section>
+    <div class="section-num">09 · A Checklist</div>
+    <h2>How To Find The Root Assumption In Your Own Tools</h2>
+    <p>If you maintain an internal CLI, build script or code generator, this is a quick audit that takes less than an hour.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Search for <code>process.cwd()</code>.</strong> For each use, ask which of the four questions it is really answering. If the answer is "where the repository begins", replace it.</span></li>
+      <li><span><strong>Search for hard-coded <code>node_modules</code> paths.</strong> Each one is a bet on a dependency layout.</span></li>
+      <li><span><strong>Run every command from three places:</strong> the repository root, an app's directory and a nested folder inside that app. If the output differs in ways you did not intend, you have found the assumption.</span></li>
+      <li><span><strong>Delete a shared config file and run the tool.</strong> If it carries on with defaults instead of failing, it will also carry on when it is looking in the wrong place.</span></li>
+      <li><span><strong>Look at the untested functions.</strong> The ones that touch the file system and read global state are usually where the assumption lives.</span></li>
+    </ul>
+    <p>None of this needs a rewrite. Most of the fix is changing function signatures so that directories are passed in, then adding one small root-finding helper and one resolver for binaries. The hard part is admitting that "just run it from the root" was a workaround, not documentation.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Pass Directories In. Find The Root On Purpose.</h2>
+    <ul class="bullet-list">
+      <li><span>In a monorepo, the directory a command is started from, the directory the tool lives in, the app being operated on and the repository root are four different things.</span></li>
+      <li><span><code>process.cwd()</code> answers only the first. Inside npm scripts it does not even mean where the user was - npm provides <code>INIT_CWD</code> for that.</span></li>
+      <li><span>Find the repository root by walking up to an explicit marker file. Fail loudly when it is missing.</span></li>
+      <li><span>Resolve binaries through Node's resolver, starting from the app's directory, instead of hard-coding <code>node_modules/.bin</code>.</span></li>
+      <li><span>Give configuration an explicit precedence and make the CLI say which files it used.</span></li>
+      <li><span>Passing directories into functions is also what makes file-system code testable. That is how the CLI's function coverage reached approximately 100%.</span></li>
+    </ul>
+    <p>The question I now ask of any internal tool is simple: <em>what happens if I run this from somewhere else?</em> If nobody knows, the tool has a root assumption. It is just waiting for an app that lives somewhere else.</p>
+
+    <div class="footnote">This article is based on moving an internal developer CLI into the main frontend monorepo of a large SaaS platform, raising its function coverage to approximately 100% and removing its repository-root assumption so independently deployed apps could resolve shared configuration and binaries. The code samples illustrate the approach and are not the production implementation; file names such as tooling.root.json are placeholders. Node.js and npm behaviour described is from their public documentation as of December 2026. Cover photo by Cong Long Vu on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>

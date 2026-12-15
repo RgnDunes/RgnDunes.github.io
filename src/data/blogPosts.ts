@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "developer-cli-repo-root-assumption",
+    title: "Our Developer CLI Assumed It Always Ran From The Repo Root. Independently Deployed Apps Do Not Live There.",
+    description: "Moving an internal CLI into the frontend monorepo exposed a quiet assumption: that it always ran from the repository root. The four meanings of \"where am I\", finding the root on purpose, resolving binaries and config, and why fixing it took function coverage to about 100%.",
+    contentPath: "/blog/developer-cli-repo-root-assumption_article.html",
+    publishedAt: "2026-12-15",
+    tags: ["Developer Tooling", "Monorepos", "Node.js", "Frontend Infrastructure", "Testing"],
+    readingTime: "~13 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "owner-first-paging-replay-incidents",
     title: "Before We Changed Who Gets Paged, We Replayed A Real Week. 6 Of 9 Incidents Belonged To Another Team First.",
     description: "Frontend infrastructure kept getting paged first because the frontend is where failures surface. How 90 on-call engagements led to owner-first P1 paging, why ownership had to become executable data, and why replaying a real week of incidents came before any rule change.",
