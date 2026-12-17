@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "llm-localisation-checker-97-percent",
+    title: "Our LLM Localisation Checker Hit 97.3% Accuracy. Here Is What That Number Does And Does Not Tell You.",
+    description: "An LLM-assisted static-analysis CLI for localisation gaps scored 97.3% across 1,000+ scenarios and was adopted by seven frontend teams. Why lint rules plateau on intent, why static analysis should find candidates and the model judge them, how to evaluate it, and where rules still win.",
+    contentPath: "/blog/llm-localisation-checker-97-percent_article.html",
+    publishedAt: "2026-12-17",
+    tags: ["LLMs", "Developer Tooling", "Internationalisation", "Static Analysis", "Frontend Infrastructure"],
+    readingTime: "~12 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "developer-cli-repo-root-assumption",
     title: "Our Developer CLI Assumed It Always Ran From The Repo Root. Independently Deployed Apps Do Not Live There.",
     description: "Moving an internal CLI into the frontend monorepo exposed a quiet assumption: that it always ran from the repository root. The four meanings of \"where am I\", finding the root on purpose, resolving binaries and config, and why fixing it took function coverage to about 100%.",

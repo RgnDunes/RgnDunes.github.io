@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Our LLM Localisation Checker Hit 97.3% Accuracy. Here Is What That Number Does And Does Not Tell You.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="An LLM-assisted static-analysis CLI for localisation gaps scored 97.3% across 1,000+ scenarios and was adopted by seven frontend teams. Why lint rules plateau on intent, why static analysis should find candidates and the model judge them, how to evaluate it, and where rules still win." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Our LLM Localisation Checker Hit 97.3% Accuracy. Here Is What That Number Does And Does Not Tell You." />
+<meta property="og:description" content="An LLM-assisted static-analysis CLI for localisation gaps scored 97.3% across 1,000+ scenarios and was adopted by seven frontend teams. Why lint rules plateau on intent, why static analysis should find candidates and the model judge them, how to evaluate it, and where rules still win." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1763568258338-94886e7533ab?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/llm-localisation-checker-97-percent" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Our LLM Localisation Checker Hit 97.3% Accuracy. Here Is What That Number Does And Does Not Tell You." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1763568258338-94886e7533ab?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Developer Tooling &nbsp;&middot;&nbsp; Internationalisation</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1763568258338-94886e7533ab?w=1200&h=630&fit=crop&q=80" alt="A pair of glasses resting in front of a laptop screen showing code in an editor" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Developer Tooling &middot; LLMs</div>
+  <h1>Our LLM Localisation Checker Hit 97.3% Accuracy. <em>Here Is What That Number Does And Does Not Tell You.</em></h1>
+  <p class="hero-sub">I built an LLM-assisted static-analysis CLI that finds localisation gaps and region-specific hardcoding. It reached 97.3% accuracy across more than 1,000 scenarios and was adopted by seven frontend teams. The number is real. It is also the least interesting thing about building a tool like this.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~13 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">Developer Tooling</span>
+    <span class="tag">LLMs</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Number</div>
+    <h2>97.3% Is A Good Score. It Is Also A Question.</h2>
+    <p>When you tell engineers that an LLM-based code checker is 97.3% accurate, you get two reactions. Some people hear "basically always right" and want to make it a required CI check tomorrow. Others hear "an LLM in my build" and stop listening. Both reactions skip the part that matters: <em>97.3% of what, measured how, and wrong in which direction?</em></p>
+    <p>The tool in question is a CLI I built to catch localisation gaps and region-specific hardcoding in frontend code - the kind of thing that turns into a bug report only after a product launches in a new country. It combines static analysis with an LLM. Across a set of more than 1,000 scenarios it scored 97.3% accuracy, and seven frontend teams adopted it.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">97.3%</div><div class="stat-label">Accuracy on the scenario set</div></div>
+      <div class="stat-item"><div class="stat-num">1,000+</div><div class="stat-label">Scenarios evaluated</div></div>
+      <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Frontend teams that adopted it</div></div>
+      <div class="stat-item"><div class="stat-num">~27</div><div class="stat-label">Misses per 1,000 at that rate</div></div>
+    </div>
+
+    <p>That last figure is just arithmetic, but it is the one I would put on the first slide. At 97.3%, roughly 27 out of every 1,000 judgements are wrong. Whether that is excellent or unacceptable depends entirely on which 27 they are, and on what a wrong answer costs the engineer who receives it.</p>
+    <p>This article is about the parts of building an LLM-assisted checker that the headline number hides: why plain lint rules plateau on this problem, where the model actually earns its place, how to design an evaluation you can defend, and where deterministic rules still beat the model outright.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · The Problem</div>
+    <h2>What Localisation Gaps Look Like In Real Code</h2>
+    <p>Localisation bugs are rarely dramatic in code review. They look like perfectly normal lines written by someone who was thinking about one market. A few typical shapes, simplified:</p>
+
+    <div class="code-block">
+      <div class="code-label">examples.tsx (illustrative)</div>
+<pre><span class="code-cmt">// User-facing text that never reaches the translation system</span>
+&lt;<span class="code-fn">Button</span>&gt;Save changes&lt;/<span class="code-fn">Button</span>&gt;
+
+<span class="code-cmt">// Currency and formatting baked in for one country</span>
+<span class="code-kw">const</span> <span class="code-var">label</span> = <span class="code-str">"$"</span> + <span class="code-var">amount</span>.<span class="code-fn">toFixed</span>(<span class="code-num">2</span>);
+
+<span class="code-cmt">// Formatting that silently depends on the runtime's default locale</span>
+<span class="code-kw">const</span> <span class="code-var">date</span> = <span class="code-var">createdAt</span>.<span class="code-fn">toLocaleDateString</span>();
+
+<span class="code-cmt">// Region logic hardcoded where it should be configuration</span>
+<span class="code-kw">if</span> (<span class="code-var">user</span>.<span class="code-var">country</span> === <span class="code-str">"US"</span>) <span class="code-fn">showSsnField</span>();
+
+<span class="code-cmt">// Sentences assembled by concatenation, which breaks word order in translation</span>
+<span class="code-kw">const</span> <span class="code-var">msg</span> = <span class="code-str">"You have "</span> + <span class="code-var">count</span> + <span class="code-str">" new messages"</span>;</pre>
+    </div>
+
+    <p>Each of these is a real category of problem. Untranslated strings ship in English to every locale. A hardcoded currency symbol is wrong outside one market. <code>toLocaleDateString()</code> with no locale argument formats with whatever default the runtime has, so the same code renders differently for different users and in different test environments. A country check in a component means a new region needs a code change instead of a configuration change. Concatenated sentences cannot be translated correctly into languages with different word order or plural rules - which is what <code>Intl.PluralRules</code> and message formats with plural support exist for.</p>
+    <p>The common thread is that every one of these lines is <strong>syntactically fine</strong>. No compiler or type checker will complain. The bug is in the intent - whether the string is shown to users, whether the country check is product logic or a debugging aid - and intent is exactly what simple rules struggle to see.</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · Why Rules Plateau</div>
+    <h2>Lint Rules Are Precise About Syntax And Blind To Intent</h2>
+    <p>The obvious first tool is a linter, and good ones exist. <code>eslint-plugin-react</code> has <code>jsx-no-literals</code>, which flags string literals in JSX. <code>eslint-plugin-i18next</code> has <code>no-literal-string</code>, which flags literal strings more broadly. They are fast, deterministic and free to run on every commit. For a codebase starting from zero, I would turn one of them on before building anything clever.</p>
+    <p>The trouble starts in a large, established codebase. A rule that flags every literal string also flags test IDs, CSS class names, analytics event names, log messages, enum values, URL paths and feature-flag keys. You respond by adding allowlists, ignore patterns and attribute exceptions. Each one is reasonable. Together they become a second, undocumented policy that nobody fully understands.</p>
+
+    <div class="pull-quote"><p>A rule can tell you a string is a literal. It cannot tell you whether a human will ever read it.</p></div>
+
+    <p>Region-specific hardcoding is harder still. A rule can find <code>=== "US"</code>. It cannot tell whether that comparison gates a user-visible feature, selects a test fixture or tags a log line. Write the rule narrowly and it misses the variants - a lookup table, a switch statement, a helper called <code>isDomestic()</code>. Write it broadly and it fires on half the codebase.</p>
+    <p>That is the plateau. Past a certain point, making rules more precise means encoding more and more knowledge about intent, which is where pattern matching runs out. The question that remains - "is this a localisation problem, given what the code is for?" - is a judgement about context. Judgement about context in text is the thing language models are actually reasonable at.</p>
+  </section>
+
+  <section>
+    <div class="section-num">04 · The Split</div>
+    <h2>Static Analysis Finds Candidates. The Model Judges Them.</h2>
+    <p>The phrase "LLM-assisted static analysis" is doing real work. The static analysis comes first. The model assists. I think that order is the most important design decision in a tool like this, and it is the one I would defend hardest.</p>
+    <p>Deterministic analysis is good at enumerating: every string literal in a render path, every comparison against a country code, every date or number formatting call without an explicit locale. It is cheap, exhaustive and repeatable. What it produces is a list of <em>candidates</em> with precise locations.</p>
+    <p>The model is then asked a narrower question about each candidate, with the surrounding code as context: is this a real localisation gap, and why? That is a classification task with a bounded input, not an open-ended "review this file" prompt.</p>
+
+    <div class="arch-title">Shape of an LLM-assisted checker</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Parse source</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Find candidates</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Model classifies with context</div>
+      </div>
+      <div class="flow-bend"></div>
+      <div class="flow">
+        <div class="flow-node">Validate model output</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Report with reason and location</div>
+      </div>
+    </div>
+
+    <p>This split buys several things at once:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Findings are anchored to real code.</strong> The model cannot report a line that does not exist, because it is only ever judging lines the analyser found.</span></li>
+      <li><span><strong>Cost and latency stay bounded.</strong> The model sees candidates, not whole repositories, and many candidates can be settled by rules before the model is called at all.</span></li>
+      <li><span><strong>Every finding can explain itself.</strong> The output pairs a location found deterministically with a reason produced by the model, which is what an engineer needs to decide quickly.</span></li>
+      <li><span><strong>The evaluation is tractable.</strong> "Was this candidate classified correctly?" is a question you can label and score. "Did the model review this file well?" is not.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-num">05 · Evaluation Design</div>
+    <h2>Build The Scenario Set Before You Trust The Score</h2>
+    <p>The 97.3% figure is only as meaningful as the scenarios behind it. A tool like this should be evaluated against a fixed, labelled set of scenarios, where each one has a known correct answer decided by a person before the tool runs. Here is what I think that set has to include to be worth anything.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Both positives and negatives.</strong> Real localisation gaps, and code that looks like one but is fine: test IDs, log messages, internal enum strings, country codes used in configuration loaders.</span></li>
+      <li><span><strong>Every category the tool claims to cover.</strong> Untranslated strings, currency and number formatting, dates, region checks, concatenated sentences. A score that comes mostly from one easy category says little about the others.</span></li>
+      <li><span><strong>Awkward real-world shapes.</strong> Strings passed through helper functions, values built in one file and rendered in another, conditional rendering, template literals.</span></li>
+      <li><span><strong>Labels written before the run.</strong> If you label after seeing the tool's output, you will unconsciously agree with it on borderline cases.</span></li>
+    </ul>
+    <p>Accuracy also needs to be broken down, because a single percentage blends two very different kinds of error:</p>
+    <table>
+      <thead>
+        <tr><th>Outcome</th><th>What happened</th><th>What it costs</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>True positive</td><td>Real gap, flagged</td><td>Nothing - this is the point of the tool</td></tr>
+        <tr><td>True negative</td><td>Fine code, left alone</td><td>Nothing</td></tr>
+        <tr><td>False positive</td><td>Fine code, flagged</td><td>An engineer's time and some of their trust</td></tr>
+        <tr><td>False negative</td><td>Real gap, missed</td><td>A localisation bug that reaches users</td></tr>
+      </tbody>
+    </table>
+    <p>Precision tells you how often a flag is right. Recall tells you how many real problems are caught. Accuracy is the share of all judgements that are right, which means it depends heavily on how many positives and negatives the set contains.</p>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Reading The Score</div>
+    <h2>What 97.3% Does Not Tell You On Its Own</h2>
+    <p>Here is the trap with any accuracy figure. Suppose a scenario set were 90% clean code. A checker that never flagged anything would score 90% accuracy while catching nothing. That is an extreme example, but it shows why the headline number has to travel with its context.</p>
+
+    <div class="callout">
+      <div class="callout-label">Questions to ask of any accuracy number</div>
+      <p>What share of the scenarios were real problems? What were precision and recall separately? Which categories did the errors fall in? Were the scenarios written by the same person who tuned the tool? Has the score been re-measured since the model or prompt last changed?</p>
+    </div>
+
+    <p>There is also the gap between a scenario set and a real codebase. Scenarios are chosen. Production code is whatever people happened to write. A set of 1,000+ scenarios is a strong signal that the tool behaves well on the cases someone thought of. It is not a direct measurement of how it behaves on the strange file nobody thought of.</p>
+    <p>And there is drift. An LLM-based check depends on a model version and a prompt. Change either and you have, in a real sense, a different tool. The evaluation set is what lets you notice. It should run every time the model, the prompt or the candidate-finding logic changes, the same way a test suite runs on every change to the code it tests.</p>
+    <p>None of this makes the number less real. It makes it <strong>specific</strong>. "97.3% on our scenario set" is a defensible claim. "97.3% correct" with no qualifier invites people to trust it in places it was never measured.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Adoption</div>
+    <h2>Seven Teams Adopted It. False Positives Are What Decide That.</h2>
+    <p>A checker is only useful if teams keep running it, and the fastest way to lose a team is noise. Engineers will tolerate a tool that misses some problems. They will not tolerate one that keeps asking them to justify fine code. After a few bad flags, people stop reading the output, and from then on even correct findings are ignored.</p>
+    <p>That makes false positives an adoption problem first and an accuracy problem second. Some design choices help a lot:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Explain every finding.</strong> "Hardcoded currency symbol in user-facing label; use the locale-aware currency formatter" is something an engineer can act on in seconds. "Possible localisation issue" is not.</span></li>
+      <li><span><strong>Make suppression explicit and visible.</strong> An inline ignore with a short reason is better than a silent allowlist. It also gives you a stream of labelled disagreements to feed back into the scenario set.</span></li>
+      <li><span><strong>Report on changed code first.</strong> Teams adopting a tool on a large existing codebase need a way to stop the problem growing before they are asked to fix the backlog.</span></li>
+      <li><span><strong>Keep output deterministic where you can.</strong> If the same code produces different findings on consecutive runs, engineers notice and trust drops. Pin the model version, fix sampling settings where the API allows it, and cache judgements for unchanged code.</span></li>
+    </ul>
+    <p>Seven frontend teams choosing to use the tool is, to me, a more important result than the accuracy figure. Accuracy is measured on a set I controlled. Adoption is measured by people who had every reason to switch it off.</p>
+  </section>
+
+  <section>
+    <div class="section-num">08 · Where Rules Win</div>
+    <h2>Do Not Ask A Model What A Rule Can Answer</h2>
+    <p>Building this made me more conservative about where LLMs belong in developer tooling, not less. The model was valuable exactly where intent mattered. Everywhere else, a deterministic rule was better.</p>
+    <table>
+      <thead>
+        <tr><th>Check</th><th>Better handled by</th><th>Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Date or number formatting with no locale argument</td><td>Rule</td><td>Purely syntactic; the answer never depends on context</td></tr>
+        <tr><td>Literal text inside a known user-facing component prop</td><td>Rule</td><td>The component contract already says it is user-facing</td></tr>
+        <tr><td>Is this string ever shown to a user?</td><td>Model, with rules first</td><td>Depends on how the value flows and what it is for</td></tr>
+        <tr><td>Is this country comparison product logic or incidental?</td><td>Model</td><td>Needs a reading of the surrounding intent</td></tr>
+      </tbody>
+    </table>
+    <p>The rule-shaped checks have properties a model check cannot match: they are free, instant, perfectly repeatable and easy to make blocking in CI. If a check can be a rule, it should be. The model should only see the candidates that are left after the rules have done everything they can.</p>
+
+    <div class="callout warning">
+      <div class="callout-label">On blocking builds</div>
+      <p>I would be cautious about letting a model-based judgement block a merge on its own. A deterministic rule failing a build is easy to reason about and easy to reproduce. A model failing a build on code that passed yesterday is not. Advisory findings with clear reasons, plus blocking rules for the syntactic cases, is a much easier combination to live with.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">09 · Keeping It Honest</div>
+    <h2>Treat The Evaluation Set As Part Of The Product</h2>
+    <p>The most useful thing a tool like this owns is not its prompt. It is its evaluation set. The prompt will change, the model will change, the codebase will change. The scenarios are what let you change any of them without guessing.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Every reported miss becomes a scenario.</strong> When an engineer finds a gap the tool missed, or suppresses a finding as wrong, that case goes into the set with a label.</span></li>
+      <li><span><strong>Every model or prompt change reruns the whole set.</strong> Compare precision and recall per category with the previous run, not just the overall percentage.</span></li>
+      <li><span><strong>Keep a held-out slice.</strong> If you tune against every scenario, the score measures how well you tuned. A slice you never look at while tuning keeps the number honest.</span></li>
+      <li><span><strong>Publish the number with its context.</strong> Scenario count, category mix and date of the last run should be next to the percentage wherever it appears.</span></li>
+    </ul>
+    <p>This is the same discipline that applies to any test suite. The only difference is that the thing under test is probabilistic, so the suite has to measure rates rather than pass or fail. Teams that already think this way about flaky tests or performance budgets will find it familiar.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Trust The Process Behind The Number, Not The Number</h2>
+    <ul class="bullet-list">
+      <li><span>Localisation gaps and region hardcoding are syntactically valid code with the wrong intent. That is why rule-only tools plateau on them in large codebases.</span></li>
+      <li><span>Let static analysis enumerate candidates and let the model judge them. Findings stay anchored to real lines, and cost stays bounded.</span></li>
+      <li><span>Evaluate against a labelled scenario set with positives, negatives and every category you claim to cover. Ours had more than 1,000 scenarios and the tool scored 97.3%.</span></li>
+      <li><span>Report precision and recall, not just accuracy. At 97.3%, about 27 of every 1,000 judgements are wrong, and which ones matter.</span></li>
+      <li><span>False positives decide adoption. Explain every finding and make suppression explicit. Seven teams adopting the tool meant more to me than the score.</span></li>
+      <li><span>Anything a rule can answer, a rule should answer. Keep model judgements advisory unless you can reproduce them.</span></li>
+    </ul>
+    <p>If someone shows you an AI code tool with an impressive accuracy number, the most useful reply is not admiration or scepticism. It is a question: <em>can I see the scenarios?</em></p>
+
+    <div class="footnote">The 97.3% accuracy across more than 1,000 scenarios and adoption by seven frontend teams come from an LLM-assisted static-analysis CLI for localisation gaps and region-specific hardcoding that I built in earlier product and platform work. The code samples, tables and design recommendations illustrate the approach and are not the production implementation. The ESLint rules mentioned are from eslint-plugin-react and eslint-plugin-i18next. Cover photo by Daniil Komov on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>
