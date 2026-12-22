@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "new-geography-launch-8-months-to-1",
+    title: "Launching In A New Country Took 8-9 Months. Once Internationalisation Became A Platform, It Took One.",
+    description: "New-geography launches took 8-9 months because every team solved the same market problems in its own code. How an i18n SDK used by 27+ teams, region-aware configuration and RTL-ready components cut that to about one month, and what still cannot be platformised.",
+    contentPath: "/blog/new-geography-launch-8-months-to-1_article.html",
+    publishedAt: "2026-12-22",
+    tags: ["Internationalisation", "Platform Engineering", "Design Systems", "Frontend Infrastructure", "Bundle Size"],
+    readingTime: "~12 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "llm-localisation-checker-97-percent",
     title: "Our LLM Localisation Checker Hit 97.3% Accuracy. Here Is What That Number Does And Does Not Tell You.",
     description: "An LLM-assisted static-analysis CLI for localisation gaps scored 97.3% across 1,000+ scenarios and was adopted by seven frontend teams. Why lint rules plateau on intent, why static analysis should find candidates and the model judge them, how to evaluate it, and where rules still win.",
