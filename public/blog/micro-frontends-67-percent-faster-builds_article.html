@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Micro-Frontends Cut Our Build Time By 67%. Here Is The Bill That Number Does Not Show.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end time by 70%. The arithmetic behind a win like that, the runtime and ownership costs it hides, how to test your boundaries first, and what to try before splitting." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Micro-Frontends Cut Our Build Time By 67%. Here Is The Bill That Number Does Not Show." />
+<meta property="og:description" content="Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end time by 70%. The arithmetic behind a win like that, the runtime and ownership costs it hides, how to test your boundaries first, and what to try before splitting." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1774970735440-5c82addea754?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/micro-frontends-67-percent-faster-builds" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Micro-Frontends Cut Our Build Time By 67%. Here Is The Bill That Number Does Not Show." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1774970735440-5c82addea754?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; Architecture</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1774970735440-5c82addea754?w=1200&h=630&fit=crop&q=80" alt="A three-storey building assembled from colourful prefabricated modules" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Micro-Frontends &middot; Build Performance</div>
+  <h1>Micro-Frontends Cut Our Build Time By 67%. <em>Here Is The Bill That Number Does Not Show.</em></h1>
+  <p class="hero-sub">Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end test time by 70%. Both numbers are real, and neither is a good enough reason to copy the architecture. This is the arithmetic behind a win like that, where the cost goes, and what to try first.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~12 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">Micro-Frontends</span>
+    <span class="tag">Build Performance</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Result</div>
+    <h2>Two Good Numbers And A Missing One</h2>
+    <p>Earlier in my career I worked on splitting a merchant dashboard into micro-frontends. Build and unit-test time dropped by 67%. End-to-end test time dropped by 70%. Put simply, a 67% cut means that whatever took three minutes before takes about one after.</p>
+    <p>Those are the numbers that end up on a slide. They are also the numbers most likely to make another team adopt micro-frontends for the wrong reason. A percentage like that tells you how much less one change waits. It says nothing about what the organisation now pays elsewhere to make that wait shorter.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">67%</div><div class="stat-label">Less build and unit-test time</div></div>
+      <div class="stat-item"><div class="stat-num">70%</div><div class="stat-label">Less end-to-end test time</div></div>
+      <div class="stat-item"><div class="stat-num">3x</div><div class="stat-label">Roughly what 67% means as a speed-up</div></div>
+      <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Of the ongoing costs those figures include</div></div>
+    </div>
+
+    <p>I still think splitting can be the right call. But if I were reviewing somebody else's proposal today and it opened with "it will make our builds 67% faster", I would ask for a different first page. Build speed is the easiest benefit to measure, and it is also the one you can most often get without splitting anything.</p>
+    <p>So this is not a tutorial on setting up micro-frontends. It is the conversation I would want to have before anyone starts one.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · Definitions</div>
+    <h2>What Actually Gets Split</h2>
+    <p>The most quoted definition, from the micro-frontends article on Martin Fowler's site, is short and carries one very important word:</p>
+    <blockquote><p>An architectural style where independently deliverable frontend applications are composed into a greater whole</p></blockquote>
+    <p>The word is <strong>deliverable</strong>. Folders are not micro-frontends. Packages in a monorepo are not micro-frontends either. If two parts of the product must be built, tested and released together, you have a well-organised single application, which is a perfectly good thing to have.</p>
+    <p>Three different boundaries tend to get mixed up in these discussions, and each one buys something different.</p>
+    <table>
+      <thead>
+        <tr><th>Boundary</th><th>What it separates</th><th>What you get</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Code</td><td>Modules or packages with enforced imports</td><td>Clear ownership and fewer accidental dependencies</td></tr>
+        <tr><td>Build and test</td><td>Units of work that can be cached or skipped</td><td>Faster feedback on a change</td></tr>
+        <tr><td>Deployment</td><td>Artefacts released and rolled back separately</td><td>Teams that do not wait for each other to ship</td></tr>
+      </tbody>
+    </table>
+    <p>Micro-frontends give you all three at once, which is why they feel so effective. It is also why it is easy to credit the wrong one. A faster build comes from the <em>second</em> row. You only need the third row if deployment itself is the thing hurting you.</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · The Arithmetic</div>
+    <h2>Why Splitting Makes One Change Faster</h2>
+    <p>Splitting does not make the compiler quicker. The gain comes from doing less work per change. A toy model shows it better than a real pipeline would, because nothing else gets in the way.</p>
+    <p>Say one application has 30 minutes of build and test work, plus 3 minutes of fixed overhead for checkout, install and setup. Every change costs 33 minutes. Now split it into five equal parts. Each has 6 minutes of work, but each still pays the 3 minutes of overhead.</p>
+
+    <div class="code-block">
+      <div class="code-label">pipeline-model.ts (illustrative numbers)</div>
+<pre><span class="code-kw">const</span> <span class="code-var">work</span> = <span class="code-num">30</span>;     <span class="code-cmt">// minutes of build + test for the whole app</span>
+<span class="code-kw">const</span> <span class="code-var">overhead</span> = <span class="code-num">3</span>;  <span class="code-cmt">// checkout, install, setup - paid once per pipeline</span>
+
+<span class="code-kw">const</span> <span class="code-fn">oneApp</span> = () =&gt; <span class="code-var">overhead</span> + <span class="code-var">work</span>;                       <span class="code-cmt">// 33</span>
+<span class="code-kw">const</span> <span class="code-fn">onePart</span> = (<span class="code-var">n</span>: <span class="code-kw">number</span>) =&gt; <span class="code-var">overhead</span> + <span class="code-var">work</span> / <span class="code-var">n</span>;       <span class="code-cmt">// n = 5 -&gt; 9</span>
+<span class="code-kw">const</span> <span class="code-fn">everyPart</span> = (<span class="code-var">n</span>: <span class="code-kw">number</span>) =&gt; <span class="code-var">n</span> * <span class="code-var">overhead</span> + <span class="code-var">work</span>;     <span class="code-cmt">// n = 5 -&gt; 45</span></pre>
+    </div>
+
+    <p>A change inside one part now takes 9 minutes instead of 33. That is a 73% reduction, in the same neighbourhood as our real result, and no tool got faster. The change simply stopped paying for code it did not touch.</p>
+    <p>Now look at the last line. If a change touches something every part depends on, all five pipelines run. You might not wait longer, because they can run in parallel, but you have paid for 45 minutes of compute instead of 33. That is <strong>36% more</strong> than the single application would have cost for the same change.</p>
+
+    <div class="pull-quote"><p>The headline percentage describes a change that stays inside one boundary. The bill arrives with the changes that do not.</p></div>
+  </section>
+
+  <section>
+    <div class="section-num">04 · Shared Changes</div>
+    <h2>The Percentage That Decides Everything</h2>
+    <p>The same model gives you the figure I would look for before any other: what share of your changes touch shared code? Keep the five parts and vary only that.</p>
+    <table>
+      <thead>
+        <tr><th>Changes that touch everything</th><th>Average compute per change</th><th>Compared with one app (33 min)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0%</td><td>9 min</td><td>73% less</td></tr>
+        <tr><td>10%</td><td>12.6 min</td><td>62% less</td></tr>
+        <tr><td>30%</td><td>19.8 min</td><td>40% less</td></tr>
+        <tr><td>50%</td><td>27 min</td><td>18% less</td></tr>
+        <tr><td>About 67%</td><td>33 min</td><td>No saving</td></tr>
+      </tbody>
+    </table>
+    <p>The numbers are made up, but the slope is not. Good boundaries keep you near the top of that table. Bad boundaries walk you down it, and you carry the operational cost of five applications the whole way.</p>
+    <p>You can estimate your own position this afternoon, before writing any code. Sketch the split as a mapping from directories to proposed parts, then replay your merge history through it:</p>
+
+    <div class="code-block">
+      <div class="code-label">boundary-check.ts (illustrative)</div>
+<pre><span class="code-kw">type</span> <span class="code-var">Commit</span> = { <span class="code-var">files</span>: <span class="code-kw">string</span>[] };
+
+<span class="code-kw">export function</span> <span class="code-fn">boundaryReport</span>(<span class="code-var">commits</span>: <span class="code-var">Commit</span>[], <span class="code-var">partOf</span>: (<span class="code-var">file</span>: <span class="code-kw">string</span>) =&gt; <span class="code-kw">string</span>) {
+  <span class="code-kw">let</span> <span class="code-var">single</span> = <span class="code-num">0</span>, <span class="code-var">several</span> = <span class="code-num">0</span>, <span class="code-var">shared</span> = <span class="code-num">0</span>;
+  <span class="code-kw">for</span> (<span class="code-kw">const</span> { <span class="code-var">files</span> } <span class="code-kw">of</span> <span class="code-var">commits</span>) {
+    <span class="code-kw">const</span> <span class="code-var">parts</span> = <span class="code-kw">new</span> <span class="code-fn">Set</span>(<span class="code-var">files</span>.<span class="code-fn">map</span>(<span class="code-var">partOf</span>));
+    <span class="code-kw">if</span> (<span class="code-var">parts</span>.<span class="code-fn">has</span>(<span class="code-str">"shared"</span>)) <span class="code-var">shared</span>++;
+    <span class="code-kw">else if</span> (<span class="code-var">parts</span>.<span class="code-var">size</span> &gt; <span class="code-num">1</span>) <span class="code-var">several</span>++;
+    <span class="code-kw">else</span> <span class="code-var">single</span>++;
+  }
+  <span class="code-kw">return</span> { <span class="code-var">single</span>, <span class="code-var">several</span>, <span class="code-var">shared</span> };
+}</pre>
+    </div>
+
+    <p>Feed it a few months of merged pull requests. If most land in <code>single</code>, your boundaries match how people already work. If <code>several</code> is large, you have drawn lines through the middle of features, and each of those will become a coordinated release.</p>
+  </section>
+
+  <section>
+    <div class="section-num">05 · End-To-End Tests</div>
+    <h2>The 70% Needs The Most Careful Reading</h2>
+    <p>End-to-end suites often benefit even more than builds, because they are slow, serial in awkward places and usually run in full. Give each part its own suite and a change only has to run the journeys that belong to it.</p>
+    <p>That is a real gain. It is also the one I would question hardest, because a test suite can get faster in two ways. It can stop running tests that were irrelevant to the change. Or it can stop running tests that were relevant, and nobody notices until production does.</p>
+    <p>The tests most at risk are the ones that cross a boundary. In a merchant dashboard, think of someone who filters a list in one area, opens a detail page in another and expects the back button to restore their filters. No single part owns that journey. Once suites are divided by part, it is exactly the sort of test that belongs to nobody.</p>
+    <ul class="bullet-list">
+      <li><span><strong>Keep a small cross-boundary suite.</strong> A handful of journeys that run against the composed product, not against parts in isolation.</span></li>
+      <li><span><strong>Give that suite a named owner.</strong> "Everyone" is how it goes red and stays red.</span></li>
+      <li><span><strong>Test against what is live.</strong> A part ships alone, so the combination that matters is the new version of this part with the current production version of the others.</span></li>
+      <li><span><strong>Track escaped defects next to duration.</strong> A faster suite that lets more through has not improved. It has moved the cost to your users.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-num">06 · The Runtime Bill</div>
+    <h2>The Cost Moves From CI To The Browser</h2>
+    <p>In a single application, the bundler sees everything. It can keep one copy of each dependency and fail the build when something does not line up. Separately built applications give that up. Some of the checks that used to happen at build time now happen in your user's browser, or not at all.</p>
+    <p>React is the usual example. Its documentation lists more than one copy of React as a cause of the "Invalid hook call" error, specifically when a component and the <code>react-dom</code> rendering it resolve to different copies. If you compose at runtime with webpack's Module Federation, you guard against this by sharing React as a singleton:</p>
+
+    <div class="code-block">
+      <div class="code-label">webpack.config.js (excerpt)</div>
+<pre><span class="code-kw">new</span> <span class="code-fn">ModuleFederationPlugin</span>({
+  <span class="code-var">name</span>: <span class="code-str">"payouts"</span>,
+  <span class="code-var">shared</span>: {
+    <span class="code-var">react</span>: { <span class="code-var">singleton</span>: <span class="code-kw">true</span>, <span class="code-var">requiredVersion</span>: <span class="code-str">"^19.0.0"</span> },
+    <span class="code-str">"react-dom"</span>: { <span class="code-var">singleton</span>: <span class="code-kw">true</span>, <span class="code-var">requiredVersion</span>: <span class="code-str">"^19.0.0"</span> },
+  },
+});</pre>
+    </div>
+
+    <p>Read what that promises. According to the webpack docs, a singleton uses the highest version available in the share scope, and a version mismatch prints a <em>warning</em>. It does not stop anything. <code>strictVersion</code> turns that into a runtime error, but it defaults to off for singletons. So by default, one team upgrading React can change the version another team runs on, and the only signal is a line in a console nobody is watching.</p>
+
+    <div class="callout warning">
+      <div class="callout-label">Decide this on purpose</div>
+      <p>For each shared dependency, choose between a warning, a hard failure and a duplicate copy. All three are defensible. Finding out which one you picked during an incident is not.</p>
+    </div>
+
+    <p>Page weight is the other half. Anything you do not share gets downloaded more than once, and anything you do share has to be upgraded in step. There is no setting that avoids both. You are choosing which one to live with, dependency by dependency.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · The Human Bill</div>
+    <h2>Every Boundary Needs Somebody To Look After It</h2>
+    <p>Some costs never appear in a pipeline chart at all. These are the ones I would write into the proposal, with a name against each, before approving it.</p>
+    <ul class="bullet-list">
+      <li><span><strong>The shell.</strong> Routing, authentication, navigation and error handling live in the host application. It is small, everyone depends on it, and when it breaks everything breaks.</span></li>
+      <li><span><strong>The contracts.</strong> Events, props, URLs and shared state between parts are now public interfaces. They need versioning, because the two sides no longer deploy together.</span></li>
+      <li><span><strong>The upgrades.</strong> A framework upgrade used to be one difficult pull request. Now it is a campaign across several applications, and the last one always takes the longest.</span></li>
+      <li><span><strong>Local development.</strong> Somebody has to answer "how do I run the whole thing?" If the answer is a long document, people will test their part alone and hope.</span></li>
+      <li><span><strong>Visual consistency.</strong> Parts on different versions of a design system drift apart, and users notice before the teams do.</span></li>
+    </ul>
+
+    <div class="highlight-box"><strong>A useful test for ownership.</strong>For every part you plan to create, name the team that would be paged if it failed tonight. If two parts have the same answer, ask whether they should be one part. If a part has no answer, it is not ready to exist.</div>
+
+    <p>None of this is an argument against splitting. It is an argument for noticing that you are trading compute time, which is cheap and easy to measure, for coordination time, which is neither.</p>
+  </section>
+
+  <section>
+    <div class="section-num">08 · Cheaper First</div>
+    <h2>If Builds Are The Problem, Fix Builds</h2>
+    <p>Most of the saving in section three came from one idea: do not rebuild what did not change. You can have that idea without independent deployments. Monorepo tools have built it in.</p>
+
+    <div class="code-block">
+      <div class="code-label">terminal</div>
+<pre><span class="code-cmt"># Turborepo: only packages affected by changes on this branch</span>
+turbo run build test --affected
+
+<span class="code-cmt"># Nx: only tasks affected between two commits</span>
+nx affected -t build test --base=origin/main --head=HEAD</pre>
+    </div>
+
+    <p>Add a remote cache and a change in one package restores the rest instead of rebuilding it. You keep one deployment, one version of React and one place to run the app. You also keep the benefit if you split later, because the package boundaries you draw now are the ones you would cut along.</p>
+    <p>There is one trap worth checking before you judge these tools. Turborepo's documentation notes that if the git checkout is too shallow, every package is treated as changed. Many CI systems clone shallowly by default. It is entirely possible to adopt affected builds, see no improvement and conclude they do not work, when the real problem is the checkout depth.</p>
+
+    <div class="arch-title">The order I would try things in</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Enforce package boundaries</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Affected builds and tests</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Remote cache</div>
+      </div>
+      <div class="flow-bend"></div>
+      <div class="flow">
+        <div class="flow-node">Measure again</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Split only if deploys still block teams</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">09 · When To Split</div>
+    <h2>The Good Reasons Are About Releases</h2>
+    <p>If the cheaper steps recover most of the build time, what is left to justify micro-frontends? Quite a lot, for the right organisation. The strong reasons are nearly all about who can ship without asking whom.</p>
+    <table>
+      <thead>
+        <tr><th>What you are seeing</th><th>What I would reach for</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Slow builds, one team or a few</td><td>Affected builds and caching</td></tr>
+        <tr><td>Unclear ownership, tangled imports</td><td>Enforced package boundaries</td></tr>
+        <tr><td>One team's bad release rolls back everyone's work</td><td>Micro-frontends</td></tr>
+        <tr><td>Teams queue for a shared release train</td><td>Micro-frontends</td></tr>
+        <tr><td>Part of the product must move to a new framework gradually</td><td>Micro-frontends, possibly temporary</td></tr>
+        <tr><td>Most features touch several areas at once</td><td>Stay together and revisit the boundaries</td></tr>
+      </tbody>
+    </table>
+    <p>A dashboard is a reasonable candidate because it often breaks along lines users already recognise. Payments, settlements, reports and settings can be separate places in the product, not just separate folders. Where the product has no such seams, an architecture diagram will not create them.</p>
+    <p>If you do go ahead, start with one part. Choose something with a clear owner and few shared dependencies, run it in production for a while and count what it really costs. One extracted part you can put back is an experiment. Ten is a commitment.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Measure The Bill As Carefully As The Win</h2>
+    <ul class="bullet-list">
+      <li><span>Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end time by 70%. The mechanism is doing less work per change, not faster tools.</span></li>
+      <li><span>The saving depends on how many changes stay inside one part. Replay your merge history through the proposed boundaries before you commit to them.</span></li>
+      <li><span>A faster end-to-end suite is only better if it still covers the journeys that cross boundaries. Give those tests an owner.</span></li>
+      <li><span>Version problems move from build time to runtime. With Module Federation singletons, a mismatch is only a warning by default.</span></li>
+      <li><span>If slow builds are the whole problem, try enforced packages, affected builds and a remote cache first.</span></li>
+      <li><span>Split when teams are blocked on each other's releases. That is the benefit nothing cheaper gives you.</span></li>
+    </ul>
+    <p>I am still glad about the 67%. But if you are writing this proposal now, put a different sentence at the top: <em>these teams will be able to ship without waiting for each other, and here is who will look after the seams.</em> If you can write that honestly, the faster builds come along with it. If you cannot, there is probably a cheaper way to get them.</p>
+
+    <div class="footnote">The 67% and 70% reductions come from splitting a merchant dashboard into micro-frontends in earlier product work. The five-part pipeline model, its minutes and the resulting table are invented to explain the mechanism and are not measurements from that project. Code samples are illustrative, and the recommendations are my view today rather than a record of how that project was run. Tool behaviour is from the webpack, React, Nx and Turborepo documentation as read in December 2026. Cover photo by Nicolas Görmer on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>

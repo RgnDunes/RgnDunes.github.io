@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "micro-frontends-67-percent-faster-builds",
+    title: "Micro-Frontends Cut Our Build Time By 67%. Here Is The Bill That Number Does Not Show.",
+    description: "Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end time by 70%. The arithmetic behind a win like that, the runtime and ownership costs it hides, how to test your boundaries first, and what to try before splitting.",
+    contentPath: "/blog/micro-frontends-67-percent-faster-builds_article.html",
+    publishedAt: "2026-12-24",
+    tags: ["Micro-Frontends", "Build Performance", "Architecture", "CI/CD", "Frontend Infrastructure"],
+    readingTime: "~12 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "new-geography-launch-8-months-to-1",
     title: "Launching In A New Country Took 8-9 Months. Once Internationalisation Became A Platform, It Took One.",
     description: "New-geography launches took 8-9 months because every team solved the same market problems in its own code. How an i18n SDK used by 27+ teams, region-aware configuration and RTL-ready components cut that to about one month, and what still cannot be platformised.",
