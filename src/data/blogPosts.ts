@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "weekly-on-call-report-scheduled-job",
+    title: "A Scheduled Job Writes Our Weekly On-Call Report Now. The Hours It Saves Are Not The Best Part.",
+    description: "We replaced a hand-written weekly on-call report with a Buildkite job that reads Slack, saving 1-2 hours a week. What counts as a query, why the same answer can take 50 minutes or 63 hours, whose working day to measure, and how to keep the numbers from being misused.",
+    contentPath: "/blog/weekly-on-call-report-scheduled-job_article.html",
+    publishedAt: "2026-12-29",
+    tags: ["On-Call", "Automation", "Slack API", "Buildkite", "Frontend Infrastructure"],
+    readingTime: "~13 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "micro-frontends-67-percent-faster-builds",
     title: "Micro-Frontends Cut Our Build Time By 67%. Here Is The Bill That Number Does Not Show.",
     description: "Splitting a merchant dashboard into micro-frontends cut build and unit-test time by 67% and end-to-end time by 70%. The arithmetic behind a win like that, the runtime and ownership costs it hides, how to test your boundaries first, and what to try before splitting.",

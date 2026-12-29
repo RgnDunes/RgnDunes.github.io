@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>A Scheduled Job Writes Our Weekly On-Call Report Now. The Hours It Saves Are Not The Best Part.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="We replaced a hand-written weekly on-call report with a Buildkite job that reads Slack, saving 1-2 hours a week. What counts as a query, why the same answer can take 50 minutes or 63 hours, whose working day to measure, and how to keep the numbers from being misused." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="A Scheduled Job Writes Our Weekly On-Call Report Now. The Hours It Saves Are Not The Best Part." />
+<meta property="og:description" content="We replaced a hand-written weekly on-call report with a Buildkite job that reads Slack, saving 1-2 hours a week. What counts as a query, why the same answer can take 50 minutes or 63 hours, whose working day to measure, and how to keep the numbers from being misused." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1618328380604-658db3641aa8?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/weekly-on-call-report-scheduled-job" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="A Scheduled Job Writes Our Weekly On-Call Report Now. The Hours It Saves Are Not The Best Part." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1618328380604-658db3641aa8?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; On-Call</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1618328380604-658db3641aa8?w=1200&h=630&fit=crop&q=80" alt="Close-up of an hourglass with orange sand against a pale turquoise background" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">On-Call &middot; Automation</div>
+  <h1>A Scheduled Job Writes Our Weekly On-Call Report Now. <em>The Hours It Saves Are Not The Best Part.</em></h1>
+  <p class="hero-sub">We replaced a hand-written weekly on-call report with a Buildkite job that reads Slack. It covers 50+ support queries and saves 1-2 hours a week. The more useful change is that words like "response time" had to be defined before a script could count them.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~13 min read</span>
+    <span class="byline-dot"></span>
+    <span class="tag green">On-Call</span>
+    <span class="tag">Automation</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Report</div>
+    <h2>The Chore At The End Of Every Rotation</h2>
+    <p>If you have been on call for a platform team, you probably know this chore. The week ends, and before you can hand over, you scroll back through the support channel and turn it into a summary. How many questions came in, what they were about, which ones took too long, who picked them up.</p>
+    <p>On the frontend infrastructure team I work on, that report used to be written by hand every week. We replaced it with a scheduled Buildkite job that reads the channel through the Slack API. It sorts 50+ support queries into categories and reports response time, timezone, ownership and trends.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">50+</div><div class="stat-label">Support queries categorised</div></div>
+      <div class="stat-item"><div class="stat-num">1-2h</div><div class="stat-label">Manual work saved each week</div></div>
+      <div class="stat-item"><div class="stat-num">4</div><div class="stat-label">Things it reports: response, timezone, owner, trend</div></div>
+      <div class="stat-item"><div class="stat-num">1</div><div class="stat-label">Definition of each, instead of one per author</div></div>
+    </div>
+
+    <p>One to two hours a week is a fair return, and it was reason enough to do it. But if time were the only gain, I would not be writing about it. The last figure in that strip is the one I care about.</p>
+    <p>A person writing a report can be vague and get away with it. "Response times were mostly fine" is a sentence. It is not something you can compute. The moment you ask a script to produce it, you have to say what a query is, when a response starts, whose working day counts and what "fine" means. That is where most of the thinking goes, and this article is about those decisions.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · Why Not By Hand</div>
+    <h2>A Hand-Written Report Is A Different Report Every Week</h2>
+    <p>The obvious problem with manual reporting is the time. The less obvious one is that the author changes with the rotation, and so does the method.</p>
+    <p>One engineer counts every message with a question mark. Another counts threads. One remembers the painful incident on Thursday and writes three paragraphs about it, while eleven quick questions that ate the whole of Monday get a single line. Nobody is being careless. They are tired, and they are summarising from memory with the channel open in another window.</p>
+    <p>Each report can be perfectly reasonable, and the series is still useless. You cannot ask whether build questions went up this month if "build question" meant something different each week.</p>
+
+    <div class="pull-quote"><p>One careful report tells you about a week. Only a consistent one tells you about a quarter.</p></div>
+
+    <p>That is the real case for automating it. A script is not a better judge than an experienced engineer. In many cases it is a worse one. But it makes the <em>same</em> judgement every time, and a trend needs that more than it needs brilliance.</p>
+    <p>It also removes an awkward incentive. The person who was on call is the person describing how on-call went. Most people are honest about it, and most are also a little kind to themselves. A job has no feelings about the four-hour gap on Wednesday.</p>
+  </section>
+
+  <section>
+    <div class="section-num">03 · Reading The Channel</div>
+    <h2>Fetching Slack Messages Without Losing Any</h2>
+    <p>The fetching part looks trivial, and it has a few ways to be quietly wrong. The shape is simple: <code>conversations.history</code> gives you the messages in a channel for a time range, and <code>conversations.replies</code> gives you the replies in one thread.</p>
+
+    <div class="code-block">
+      <div class="code-label">fetch-week.ts (illustrative)</div>
+<pre><span class="code-kw">async function</span> <span class="code-fn">fetchParents</span>(<span class="code-var">channel</span>: <span class="code-kw">string</span>, <span class="code-var">oldest</span>: <span class="code-kw">string</span>, <span class="code-var">latest</span>: <span class="code-kw">string</span>) {
+  <span class="code-kw">const</span> <span class="code-var">messages</span> = [];
+  <span class="code-kw">let</span> <span class="code-var">cursor</span>: <span class="code-kw">string</span> | <span class="code-kw">undefined</span>;
+  <span class="code-kw">do</span> {
+    <span class="code-kw">const</span> <span class="code-var">page</span> = <span class="code-kw">await</span> <span class="code-var">slack</span>.<span class="code-var">conversations</span>.<span class="code-fn">history</span>({
+      <span class="code-var">channel</span>, <span class="code-var">oldest</span>, <span class="code-var">latest</span>, <span class="code-var">cursor</span>, <span class="code-var">limit</span>: <span class="code-num">200</span>,
+    });
+    <span class="code-var">messages</span>.<span class="code-fn">push</span>(...(<span class="code-var">page</span>.<span class="code-var">messages</span> ?? []));
+    <span class="code-var">cursor</span> = <span class="code-var">page</span>.<span class="code-var">response_metadata</span>?.<span class="code-var">next_cursor</span> || <span class="code-kw">undefined</span>;
+  } <span class="code-kw">while</span> (<span class="code-var">cursor</span>);
+  <span class="code-kw">return</span> <span class="code-var">messages</span>;
+}</pre>
+    </div>
+
+    <p>Three things to get right here:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Follow the cursor.</strong> If you read one page and stop, a quiet week looks correct and a busy week is cut short. The report is wrong precisely when it matters.</span></li>
+      <li><span><strong>Respect the rate limit.</strong> When you exceed it, Slack answers with HTTP 429 and a <code>Retry-After</code> header in seconds. Wait that long. You make one replies call per thread, so a busy week is when you will meet it.</span></li>
+      <li><span><strong>Check what kind of app you have.</strong> Slack now holds newer apps that are distributed outside its Marketplace to one request a minute on these two methods, with 15 messages at most per call. Internal apps built for your own workspace keep the higher limits.</span></li>
+    </ul>
+    <p>If any call fails after retries, fail the job. A missing report gets noticed on Monday morning. A report built from two thirds of the channel gets believed.</p>
+  </section>
+
+  <section>
+    <div class="section-num">04 · What Is A Query</div>
+    <h2>The First Argument Is About What To Count</h2>
+    <p>A support channel is not a list of support queries. It also has deploy notices, bots, announcements, people saying thanks and somebody asking about lunch. So the first rule has to say what counts. A sensible starting point is a top-level message, written by a person, from outside the team that runs the channel.</p>
+    <p>Then come the cases that do not fit, and it is better to decide them once and write them down than to rediscover them each week.</p>
+    <table>
+      <thead>
+        <tr><th>Case</th><th>A reasonable rule</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>One question sent as three quick messages</td><td>Merge messages from the same person within a few minutes</td></tr>
+        <tr><td>A second question asked inside an old thread</td><td>Count the thread once, and accept that you will undercount</td></tr>
+        <tr><td>A bot posts a failure and a human replies</td><td>Not a query, unless the human asks something</td></tr>
+        <tr><td>Someone answers their own question</td><td>Count it, but keep it out of response time</td></tr>
+        <tr><td>A question sent as a direct message</td><td>Invisible to the job. Say so in the report</td></tr>
+      </tbody>
+    </table>
+    <p>That last row matters more than it looks. The report can only describe the channel. If half your support happens in direct messages, a beautiful dashboard of the other half is misleading, and the fix is a team habit rather than a better script.</p>
+
+    <div class="callout">
+      <div class="callout-label">Print the rules</div>
+      <p>Put the counting rules at the bottom of every report. When a number looks odd, the first question is always "what does this include?", and the answer should be on the same page.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">05 · Response Time</div>
+    <h2>The Same Answer Can Take 50 Minutes Or 63 Hours</h2>
+    <p>Take a made-up example. Someone in Bengaluru asks a question at 17:30 on Friday. The on-call engineer, in the same city, replies at 09:20 on Monday. How long did that take?</p>
+    <p>By the clock, 63 hours and 50 minutes. Counting only working hours, 9 to 6 on weekdays, it took 50 minutes: thirty on Friday and twenty on Monday. Both are true. Put the first into an average and one ordinary weekend ruins your month.</p>
+    <p>So the job needs a function that counts working time in a given timezone. A plain version walks through the minutes, which is slow in theory and perfectly quick for a weekly report:</p>
+
+    <div class="code-block">
+      <div class="code-label">working-minutes.ts (illustrative)</div>
+<pre><span class="code-kw">const</span> <span class="code-var">MINUTE</span> = <span class="code-num">60_000</span>;
+
+<span class="code-kw">export function</span> <span class="code-fn">workingMinutes</span>(<span class="code-var">start</span>: <span class="code-var">Date</span>, <span class="code-var">end</span>: <span class="code-var">Date</span>, <span class="code-var">timeZone</span>: <span class="code-kw">string</span>): <span class="code-kw">number</span> {
+  <span class="code-kw">const</span> <span class="code-var">local</span> = <span class="code-kw">new</span> <span class="code-var">Intl</span>.<span class="code-fn">DateTimeFormat</span>(<span class="code-str">"en-GB"</span>, {
+    <span class="code-var">timeZone</span>, <span class="code-var">weekday</span>: <span class="code-str">"short"</span>, <span class="code-var">hour</span>: <span class="code-str">"2-digit"</span>, <span class="code-var">hourCycle</span>: <span class="code-str">"h23"</span>,
+  });
+  <span class="code-kw">let</span> <span class="code-var">total</span> = <span class="code-num">0</span>;
+  <span class="code-kw">for</span> (<span class="code-kw">let</span> <span class="code-var">t</span> = <span class="code-var">start</span>.<span class="code-fn">getTime</span>(); <span class="code-var">t</span> &lt; <span class="code-var">end</span>.<span class="code-fn">getTime</span>(); <span class="code-var">t</span> += <span class="code-var">MINUTE</span>) {
+    <span class="code-kw">const</span> <span class="code-var">parts</span> = <span class="code-var">Object</span>.<span class="code-fn">fromEntries</span>(<span class="code-var">local</span>.<span class="code-fn">formatToParts</span>(<span class="code-var">t</span>).<span class="code-fn">map</span>((<span class="code-var">p</span>) =&gt; [<span class="code-var">p</span>.<span class="code-var">type</span>, <span class="code-var">p</span>.<span class="code-var">value</span>]));
+    <span class="code-kw">const</span> <span class="code-var">weekend</span> = <span class="code-var">parts</span>.<span class="code-var">weekday</span> === <span class="code-str">"Sat"</span> || <span class="code-var">parts</span>.<span class="code-var">weekday</span> === <span class="code-str">"Sun"</span>;
+    <span class="code-kw">const</span> <span class="code-var">hour</span> = <span class="code-fn">Number</span>(<span class="code-var">parts</span>.<span class="code-var">hour</span>);
+    <span class="code-kw">if</span> (!<span class="code-var">weekend</span> &amp;&amp; <span class="code-var">hour</span> &gt;= <span class="code-num">9</span> &amp;&amp; <span class="code-var">hour</span> &lt; <span class="code-num">18</span>) <span class="code-var">total</span>++;
+  }
+  <span class="code-kw">return</span> <span class="code-var">total</span>;
+}</pre>
+    </div>
+
+    <p>Using a named timezone such as <code>Asia/Kolkata</code> or <code>America/New_York</code> means daylight saving is handled for the date in question. Slack user profiles carry that name in <code>tz</code>. They also carry <code>tz_offset</code>, in seconds, which Slack's docs say changes silently with daylight saving. If you apply today's offset to a message from last month, you can be an hour out.</p>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Two Clocks</div>
+    <h2>Whose Working Day Are You Measuring?</h2>
+    <p>Working hours fix the weekend. They also open a better question, because the person asking and the person answering are often not in the same place.</p>
+    <p>Another made-up case. An engineer in New York asks something at 14:00 on a Tuesday in December. On-call is in Bengaluru, where it is already half past midnight. The reply comes at 09:15 on Wednesday, Bengaluru time.</p>
+    <table>
+      <thead>
+        <tr><th>Measure</th><th>Result</th><th>What it answers</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Time on the clock</td><td>8 h 45 min</td><td>How long the thread sat there</td></tr>
+        <tr><td>Working time for the responder</td><td>15 min</td><td>Did on-call react promptly?</td></tr>
+        <tr><td>Working time for the person asking</td><td>4 h</td><td>How much of their day was spent blocked?</td></tr>
+      </tbody>
+    </table>
+    <p>On-call did nothing wrong. Fifteen minutes into the day is excellent. The person in New York still lost their whole afternoon. Report only the responder's number and you will conclude that support is healthy, while an entire office quietly learns not to bother asking.</p>
+
+    <div class="pull-quote"><p>One clock tells you whether on-call did its job. The other tells you whether the rotation is designed properly.</p></div>
+
+    <p>This is why timezone deserves its own place in the report and is not just a detail inside a calculation. If the long waits cluster in one region, no amount of responding faster will fix them. You need coverage there, better documentation or a self-service path. Those are decisions for whoever plans the rotation, and they need evidence to make them.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Categories</div>
+    <h2>Sorting Questions Without Pretending To Be Certain</h2>
+    <p>Counting tells you how busy the week was. Categories tell you what to do about it. If a third of the questions are about the same confusing error message, the best on-call improvement available is a better error message.</p>
+    <p>I would start with plain rules: keywords, links to known tools, the name of the failing pipeline. They are dull, and they have two properties worth keeping. You can explain why a question landed where it did, and the same input always gives the same output.</p>
+
+    <div class="code-block">
+      <div class="code-label">categorise.ts (illustrative)</div>
+<pre><span class="code-kw">const</span> <span class="code-var">rules</span>: [<span class="code-var">category</span>: <span class="code-kw">string</span>, <span class="code-var">pattern</span>: <span class="code-var">RegExp</span>][] = [
+  [<span class="code-str">"flaky-test"</span>, <span class="code-str">/\b(flaky|flake|passes locally)\b/i</span>],
+  [<span class="code-str">"ci-build"</span>, <span class="code-str">/\b(pipeline|build failed|ci is)\b/i</span>],
+  [<span class="code-str">"local-setup"</span>, <span class="code-str">/\b(localhost|dev server|npm install)\b/i</span>],
+];
+
+<span class="code-kw">export const</span> <span class="code-fn">categorise</span> = (<span class="code-var">text</span>: <span class="code-kw">string</span>) =&gt;
+  <span class="code-var">rules</span>.<span class="code-fn">find</span>(([, <span class="code-var">pattern</span>]) =&gt; <span class="code-var">pattern</span>.<span class="code-fn">test</span>(<span class="code-var">text</span>))?.[<span class="code-num">0</span>] ?? <span class="code-str">"uncategorised"</span>;</pre>
+    </div>
+
+    <p>The most important line is the last one. <code>"uncategorised"</code> should be printed in the report, with its count, every week. It is the honest measure of how well the rules work. If it grows, either the rules have gone stale or people have started asking about something new, and you want to know both.</p>
+    <p>Two habits keep this useful over time. Keep the list short, because nobody acts on a chart with nineteen slices. And when you change a rule, re-run the previous weeks with it. Otherwise the jump you see in the trend is your own edit.</p>
+  </section>
+
+  <section>
+    <div class="section-num">08 · Running It</div>
+    <h2>Why A CI Scheduler Is A Good Home For This</h2>
+    <p>You could run this on a small server, a serverless function or somebody's laptop. We used a scheduled Buildkite build, and I like that choice for boring reasons: a CI system already gives you a schedule, secret storage, logs, retries and a visible failure. The code sits in a repository, so changing a definition goes through review like any other change.</p>
+
+    <div class="arch-title">The weekly report as a pipeline</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Scheduled build</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Fetch messages and threads</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Apply counting rules</div>
+      </div>
+      <div class="flow-bend"></div>
+      <div class="flow">
+        <div class="flow-node">Categorise and measure</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node green">Publish the report</div>
+      </div>
+    </div>
+
+    <p>Some details that save trouble later:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Put the timezone in the schedule.</strong> Buildkite takes one at the end of the cron line, as in <code>0 9 * * 1 Asia/Kolkata</code>. Leave it out and the schedule runs in UTC.</span></li>
+      <li><span><strong>Do not derive the week from the current time.</strong> Buildkite's docs say scheduled builds may start late. Work out fixed week boundaries, so a run at 09:00 and a retry at 11:00 describe the same seven days.</span></li>
+      <li><span><strong>Carry open questions forward.</strong> A question asked just before the cut-off may be answered after it. List it as open and look at it again next week, rather than recording it as never answered.</span></li>
+      <li><span><strong>Make it safe to run twice.</strong> A retry should update the same report, not post a second one.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <div class="section-num">09 · Misuse</div>
+    <h2>The Quickest Way To Ruin This Is To Rank People</h2>
+    <p>Everything this job computes could be grouped by the person who answered. Please do not do that.</p>
+    <p>The moment response time becomes a personal score, people optimise it. They reply "looking into it" within a minute and stop the clock, while the asker is exactly as stuck as before. They pick up easy questions first. The number improves and the support does not. It is also unfair, because whoever had the week with the big outage will look worst.</p>
+
+    <div class="callout warning">
+      <div class="callout-label">Know what the number is</div>
+      <p>Time to first reply is not time to resolution. A script can measure the first quite reliably. The second usually needs a person to say "this is done", with a reaction or a closing message. If you do not have that signal, do not label the first number as if it were the second.</p>
+    </div>
+
+    <p>Averages will mislead you here too. Take ten made-up response times, eight of them under half an hour, one of four hours and one of ten. The mean is about 94 minutes. The median is 13.5. Neither one mentions that two people waited most of a day. Report the median, and then simply list the slowest few with links. With 50-odd queries a week, a short list of real threads is more useful than another percentile.</p>
+    <p>And be open about it. People should know the channel is summarised, what is stored and who can see it. A report on how the system is doing gets help from the team. One that feels like surveillance gets a lot more direct messages.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · The Short Version</div>
+    <h2>Automate The Definitions, Not Just The Typing</h2>
+    <ul class="bullet-list">
+      <li><span>We replaced a hand-written weekly on-call report with a scheduled Buildkite job that reads Slack. It categorises 50+ support queries and saves 1-2 hours a week.</span></li>
+      <li><span>The bigger gain is consistency. The same rules every week are what make a trend mean something.</span></li>
+      <li><span>Decide what a query is, write the rule down and print it on the report.</span></li>
+      <li><span>Measure response time in working hours, using named timezones. Then measure it twice: once for the responder and once for the person waiting.</span></li>
+      <li><span>Show the uncategorised count, and re-run old weeks when the rules change.</span></li>
+      <li><span>Fail loudly on partial data. Never rank individuals.</span></li>
+    </ul>
+    <p>If you want to try this, do not start with the Slack API. Take last week's report and ask two people on your team to recount it separately, without talking to each other. If their numbers match, go and write the script. If they do not, <em>you have just found the actual work</em>, and it costs nothing to do it before you write any code.</p>
+
+    <div class="footnote">The facts about our setup are that a weekly manual report was replaced by a Buildkite job using the Slack API, that it categorises 50+ support queries and reports response time, timezone, ownership and trends, and that it saves 1-2 hours a week. The timing examples are invented, and were computed with the function shown. The code and counting rules are illustrations and recommendations, not our production implementation. Slack and Buildkite behaviour is from their documentation as read in December 2026. Cover photo by Zarah V. Windh on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>
