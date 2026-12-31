@@ -19,6 +19,18 @@ export interface BlogPost {
 // Your blog posts go here - add new posts to this array
 export const blogPosts: BlogPost[] = [
   {
+    slug: "service-ownership-one-source-of-truth",
+    title: "We Put Service Ownership In One Place. The Migration Was Not Done Until Nothing Read The Old Copies.",
+    description: "Ownership records lived in backend, frontend and mobile repositories. Moving them to one source of truth was mostly about the Python, JavaScript and Terraform code that read them. How to find readers, why one YAML file gave two parsers different answers, and three checks that stop the old copies coming back.",
+    contentPath: "/blog/service-ownership-one-source-of-truth_article.html",
+    publishedAt: "2026-12-31",
+    tags: ["Service Ownership", "Migrations", "Developer Tooling", "Terraform", "Frontend Infrastructure"],
+    readingTime: "~13 min read",
+    author: {
+      name: "Divyansh Singh",
+    },
+  },
+  {
     slug: "weekly-on-call-report-scheduled-job",
     title: "A Scheduled Job Writes Our Weekly On-Call Report Now. The Hours It Saves Are Not The Best Part.",
     description: "We replaced a hand-written weekly on-call report with a Buildkite job that reads Slack, saving 1-2 hours a week. What counts as a query, why the same answer can take 50 minutes or 63 hours, whose working day to measure, and how to keep the numbers from being misused.",

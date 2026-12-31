@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>We Put Service Ownership In One Place. The Migration Was Not Done Until Nothing Read The Old Copies.</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     ARTICLE UI REFERENCE - "The Editorial" / prose-notebook
+     Mirrors: RgnDunes.github.io → src/styles/globals.css
+              (the `.prose-notebook` block, ~line 525 onwards)
+
+     HOW THE LIVE SITE RENDERS THIS FILE
+     -----------------------------------
+     src/app/blog/[slug]/page.tsx does NOT use this stylesheet. It:
+       1. keeps only what is inside the BODY element
+       2. deletes every STYLE, LINK, META and TITLE tag
+       3. deletes the .masthead / .cover-image-wrap / .cover-image /
+          .hero / .byline blocks (React renders its own header)
+       4. deletes div|nav|ul|p elements whose class contains "tag"/"tags"
+       5. demotes any surviving H1 to H2
+       6. injects the rest into div.prose.prose-notebook
+
+     So the ONLY thing that survives is the markup inside .content-wrap,
+     and it is styled by globals.css - not by anything here.
+
+     IMPORTANT: never write a literal BODY / STYLE / META / TITLE / LINK
+     tag inside a comment in this file. The stripper works on raw text,
+     so a stray opening tag in a comment makes it slice the document in
+     the wrong place. Spell tag names out in caps, as above.
+
+     The CSS below is scoped to `.content-wrap` and reproduces the live
+     `.prose-notebook` rules 1:1, so that the standalone file in output/
+     previews exactly as it will look once published.
+
+     KEEPING IT IN SYNC
+     ------------------
+     Do not hand-edit the generated region. globals.css is the source of
+     truth; this file is derived from it:
+
+       npm run sync:article-ui              regenerate
+       npm run sync:article-ui -- --check   exit 1 if it has drifted
+
+     Only the preview chrome above the generated markers (backdrop, plane,
+     masthead, cover, hero, byline) is maintained here, because it has no
+     counterpart in globals.css - the live page renders that header itself.
+
+     htmlGenerator.ts lifts this stylesheet verbatim into every generated
+     article, which is what makes the local preview truthful.
+     ============================================================ */
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+  /* The live article sits on a dark "observatory" backdrop with the
+     reading plane floated on top of it. Reproduced here for preview. */
+  body {
+    font-family: var(--font-inter), system-ui, sans-serif;
+    background: #05070a;
+    color: rgb(var(--ink-2));
+    padding: 3rem 0 7rem;
+    overflow-x: hidden;
+  }
+
+  /* ── MASTHEAD (stripped on the live site) ── */
+  .masthead {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(242, 238, 231, 0.7);
+    text-align: center;
+    font: 500 0.65rem/1 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+  }
+
+  /* ── COVER IMAGE (stripped on the live site) ── */
+  .cover-image-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    max-height: 420px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: rgb(var(--paper));
+  }
+  .cover-image {
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* ── HERO (stripped on the live site - React renders the header) ── */
+  .hero {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem) 0;
+    background: rgb(var(--paper));
+  }
+  .hero-label {
+    font-family: var(--font-jetbrains), ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-bottom: 1.6rem;
+  }
+  .hero h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(2.6rem, 5.3vw, 5rem);
+    font-weight: 500;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: rgb(var(--ink));
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+  .hero h1 em { font-style: italic; color: rgb(var(--saffron)); }
+  .hero-sub {
+    max-width: 62ch;
+    margin-top: 2rem;
+    color: rgb(var(--ink-2));
+    font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+    line-height: 1.6;
+  }
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.4rem;
+    align-items: center;
+    margin-top: 2rem;
+    padding-block: 1rem;
+    border-block: 1px solid rgb(var(--rule));
+    color: rgb(var(--muted));
+    font: 500 0.64rem/1.4 var(--font-jetbrains), ui-monospace, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .byline-dot { width: 3px; height: 3px; border-radius: 50%; background: rgb(var(--rule)); }
+
+  /* ── READING PLANE (preview only) ──
+     The paper plane the article sits on. The live site draws this in React;
+     here it approximates the published layout. Typography for everything
+     inside comes from the generated block below. */
+  .content-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: 0 clamp(2rem, 5vw, 4.5rem) clamp(2rem, 5vw, 4.5rem);
+    background: rgb(var(--paper));
+    /* Contains the first .section-num's top margin so it doesn't collapse
+       out of the paper plane and expose the backdrop. */
+    display: flow-root;
+  }
+  /* The live site constrains the prose column inside the wider plane. */
+  .content-wrap > * { max-width: 720px; margin-inline: auto; }
+
+  .content-wrap img { max-width: 100%; height: auto; }
+
+  @media (max-width: 640px) {
+    .hero, .content-wrap { padding-left: 1.25rem; padding-right: 1.25rem; }
+  }
+
+  /* ── ARTICLE TYPOGRAPHY ──
+     Everything below is lifted from the portfolio's prose-notebook rules.
+     Do not hand-edit: run `npm run sync:article-ui` after changing
+     globals.css, or `npm run sync:article-ui -- --check` to detect drift. */
+
+  /* @generated:prose-notebook-start - do not edit by hand.
+     Run `npm run sync:article-ui` to regenerate from the portfolio's
+     src/styles/globals.css. Source of truth is that file, not this one. */
+
+  :root {
+  --paper: 246 240 231;
+  --paper-2: 240 233 221;
+  --ink: 20 20 22;
+  --ink-2: 60 58 55;
+  --muted: 122 116 108;
+  --rule: 210 202 189;
+  --saffron: 232 106 43;
+  --saffron-deep: 194 78 22;
+  --seal: 39 88 74;
+  --highlight: 255 232 143;
+
+    /* globals.css gets these from the Next.js font loader. A standalone
+       file has no loader, and an undefined var makes the whole
+       font-family declaration invalid - so they are pinned here. */
+    --font-fraunces: "Fraunces";
+    --font-inter: "Inter";
+    --font-jetbrains: "JetBrains Mono";
+  }
+
+  /* Print / GH Pages basePath awareness handled by Next.js Image loader */
+
+/* ============================================================
+   Article typography - "prose-notebook" variant of Tailwind Typography.
+   Applied via `<div className="prose prose-notebook">` on the article
+   page. Overrides Tailwind Typography's default palette to match the
+   notebook identity,
+and adds styles for elements the raw article HTML
+   ships with (h2/h3,
+pre/code,
+blockquote,
+tables,
+callout classes).
+   ============================================================ */
+
+.content-wrap {
+
+    --tw-prose-body: rgb(var(--ink-2));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-lead: rgb(var(--ink-2));
+    --tw-prose-links: rgb(var(--saffron));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--muted));
+    --tw-prose-bullets: rgb(var(--rule));
+    --tw-prose-hr: rgb(var(--rule));
+    --tw-prose-quotes: rgb(var(--ink));
+    --tw-prose-quote-borders: rgb(var(--saffron));
+    --tw-prose-captions: rgb(var(--muted));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: #e6e0d4;
+    --tw-prose-pre-bg: #1e1c19;
+    --tw-prose-th-borders: rgb(var(--rule));
+    --tw-prose-td-borders: rgb(var(--rule));
+
+    font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+    font-size: 17.5px;
+    line-height: 1.75;
+
+  }
+  /* Headings - serif display face,
+editorial rhythm */
+.content-wrap :where(h1,
+h2,
+h3,
+h4) {
+
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+
+  }
+  .content-wrap :where(h2) {
+
+    font-size: 1.75rem;
+    line-height: 1.15;
+    margin-top: 2.75em;
+    margin-bottom: 0.9em;
+    padding-top: 0.6em;
+    border-top: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(h2:first-child) {
+
+    border-top: 0;
+    padding-top: 0;
+    margin-top: 0;
+
+  }
+  .content-wrap :where(h3) {
+
+    font-size: 1.35rem;
+    line-height: 1.2;
+    margin-top: 2.25em;
+    margin-bottom: 0.7em;
+
+  }
+  .content-wrap :where(h4) {
+
+    font-size: 1.15rem;
+    margin-top: 1.75em;
+    margin-bottom: 0.5em;
+
+  }
+  /* Body paragraphs */
+.content-wrap :where(p) {
+
+    margin-top: 1.15em;
+    margin-bottom: 1.15em;
+    max-width: 68ch;
+
+  }
+  /* Lead / first paragraph after the header */
+.content-wrap > :where(p:first-of-type) {
+
+    font-size: 1.18em;
+    line-height: 1.65;
+    color: rgb(var(--ink));
+
+  }
+  /* Links - saffron with a soft underline */
+.content-wrap :where(a) {
+
+    color: rgb(var(--saffron));
+    text-decoration: underline;
+    text-decoration-color: rgba(232, 106, 43, 0.35);
+    text-underline-offset: 3px;
+    font-weight: 500;
+    transition:
+    color 0.2s,
+    text-decoration-color 0.2s;
+
+  }
+  .content-wrap :where(a:hover) {
+
+    color: rgb(var(--saffron-deep));
+    text-decoration-color: rgb(var(--saffron-deep));
+
+  }
+  /* Blockquotes - pulled quote,
+saffron rule */
+.content-wrap :where(blockquote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding-left: 1.5em;
+    margin: 2em 0;
+    font-family: var(--font-fraunces), "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25em;
+    line-height: 1.5;
+    color: rgb(var(--ink));
+    quotes: none;
+
+  }
+  .content-wrap :where(blockquote p) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(blockquote p::before,
+blockquote p::after) {
+
+    content: none;
+
+  }
+  /* Inline code */
+.content-wrap :where(code) {
+
+    font-family: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.87em;
+    font-weight: 500;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(code::before,
+code::after) {
+
+    content: none;
+
+  }
+  .content-wrap :where(a code) {
+
+    color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.09);
+
+  }
+  /* Code blocks */
+.content-wrap :where(pre) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    padding: 1.1em 1.3em;
+    font-size: 0.86em;
+    line-height: 1.6;
+    overflow-x: auto;
+    margin: 1.75em 0;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    box-shadow: 0 1px 0 rgb(var(--rule));
+
+  }
+  .content-wrap :where(pre code) {
+
+    background: transparent;
+    padding: 0;
+    color: inherit;
+    font-size: 1em;
+    font-weight: 400;
+    border-radius: 0;
+
+  }
+  /* Lists */
+.content-wrap :where(ul,
+ol) {
+
+    padding-left: 1.6em;
+    margin: 1.15em 0;
+
+  }
+  .content-wrap :where(li) {
+
+    margin: 0.5em 0;
+
+  }
+  .content-wrap :where(ul > li) {
+
+    list-style-type: disc;
+
+  }
+  .content-wrap :where(ul > li::marker) {
+
+    color: rgb(var(--saffron));
+
+  }
+  .content-wrap :where(ol > li::marker) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.9em;
+
+  }
+  /* Horizontal rule */
+.content-wrap :where(hr) {
+
+    border: 0;
+    border-top: 1px solid rgb(var(--rule));
+    margin: 3em 0;
+
+  }
+  /* Tables */
+.content-wrap :where(table) {
+
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.75em 0;
+    font-size: 0.94em;
+
+  }
+  .content-wrap :where(th) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.8em;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 0.65em 0.9em;
+    border-bottom: 1px solid rgb(var(--ink));
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(td) {
+
+    padding: 0.75em 0.9em;
+    border-bottom: 1px solid rgb(var(--rule));
+    vertical-align: top;
+
+  }
+  /* Images inside the article */
+.content-wrap :where(img) {
+
+    border-radius: 8px;
+    border: 1px solid rgb(var(--rule));
+    margin: 2em auto;
+
+  }
+  .content-wrap :where(figcaption) {
+
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    text-align: center;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 0.6em;
+
+  }
+  /* Strong / emphasis */
+.content-wrap :where(strong) {
+
+    color: rgb(var(--ink));
+    font-weight: 600;
+
+  }
+  .content-wrap :where(em) {
+
+    font-style: italic;
+    color: rgb(var(--ink));
+
+  }
+  /* Marker highlight (some source articles use <mark>) */
+.content-wrap :where(mark) {
+
+    background-image: linear-gradient(
+    transparent 62%,
+    rgba(255, 232, 143, 0.75) 62%,
+    rgba(255, 232, 143, 0.75) 92%,
+    transparent 92%
+    );
+    color: inherit;
+    padding: 0 2px;
+
+  }
+  /* First-paragraph drop cap (opt-in via .drop-cap on the article body) */
+.content-wrap.drop-cap > p:first-of-type::first-letter {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    float: left;
+    font-size: 4.5rem;
+    line-height: 0.85;
+    padding-right: 0.5rem;
+    padding-top: 0.4rem;
+
+  }
+  /* Callout / aside classes commonly used in the source articles */
+.content-wrap :where(.callout,
+.aside,
+.note) {
+
+    border-left: 3px solid rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+    padding: 1em 1.2em;
+    border-radius: 6px;
+    margin: 1.75em 0;
+    font-size: 0.96em;
+
+  }
+  .content-wrap :where(.callout > .callout-label) {
+
+    display: block;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgb(var(--seal));
+    margin-bottom: 0.5em;
+
+  }
+  .content-wrap :where(.callout p) {
+
+    margin: 0;
+    max-width: none;
+
+  }
+  .content-wrap :where(.warning) {
+
+    border-left-color: rgb(var(--saffron));
+    background: rgba(232, 106, 43, 0.08);
+
+  }
+  .content-wrap :where(.warning > .callout-label) {
+
+    color: rgb(var(--saffron-deep));
+
+  }
+  /* Section numeral - small mono label preceding an <h2> chapter break */
+.content-wrap :where(.section-num) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: rgb(var(--saffron));
+    margin-top: 3.5em;
+    margin-bottom: 0.4em;
+
+  }
+  /* When a section-num precedes an h2,
+tighten the spacing between them. */
+.content-wrap :where(.section-num + h2) {
+
+    margin-top: 0.1em;
+    padding-top: 0;
+    border-top: 0;
+
+  }
+  /* Stat strip - grid of "big number + tiny label" tiles */
+.content-wrap :where(.stat-strip) {
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75em;
+    margin: 2em 0;
+    padding: 0;
+    border-top: 1px solid rgb(var(--rule));
+    border-bottom: 1px solid rgb(var(--rule));
+    padding-top: 1.4em;
+    padding-bottom: 1.4em;
+
+  }
+  @media (min-width: 640px) {
+    .content-wrap :where(.stat-strip) {
+
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    }
+  }
+  .content-wrap :where(.stat-item) {
+
+    padding: 0 0.5em;
+    border-left: 1px solid rgb(var(--rule));
+
+  }
+  .content-wrap :where(.stat-item:first-child) {
+
+    border-left: 0;
+    padding-left: 0;
+
+  }
+  .content-wrap :where(.stat-num) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: 2.25rem;
+    line-height: 1;
+    font-weight: 500;
+    color: rgb(var(--saffron));
+    margin-bottom: 0.3em;
+
+  }
+  .content-wrap :where(.stat-label) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    line-height: 1.4;
+
+  }
+  /* Pull-quote - oversized italic serif with saffron rule */
+.content-wrap :where(.pull-quote) {
+
+    border-left: 3px solid rgb(var(--saffron));
+    padding: 0.5em 0 0.5em 1.5em;
+    margin: 2.5em 0;
+
+  }
+  .content-wrap :where(.pull-quote p) {
+
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-size: 1.35em;
+    line-height: 1.45;
+    color: rgb(var(--ink));
+    margin: 0;
+    max-width: none;
+
+  }
+  /* Highlight box - "the one fact most X don't know" callout */
+.content-wrap :where(.highlight-box) {
+
+    background: rgba(255, 232, 143, 0.35);
+    border: 1px solid rgba(232, 106, 43, 0.25);
+    padding: 1.2em 1.4em;
+    border-radius: 8px;
+    margin: 2em 0;
+    font-size: 1.02em;
+
+  }
+  .content-wrap :where(.highlight-box strong) {
+
+    display: block;
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: 1.15em;
+    color: rgb(var(--ink));
+    margin-bottom: 0.5em;
+
+  }
+  /* Custom code block wrapper the articles emit around a <pre> */
+.content-wrap :where(.code-block) {
+
+    background: #1e1c19;
+    color: #e6e0d4;
+    border-radius: 10px;
+    margin: 1.75em 0;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+
+  }
+  .content-wrap :where(.code-block > .code-label) {
+
+    display: block;
+    padding: 0.6em 1.2em;
+    background: rgba(255, 255, 255, 0.04);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.72em;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(230, 224, 212, 0.75);
+
+  }
+  .content-wrap :where(.code-block > pre) {
+
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    margin: 0;
+    padding: 1.1em 1.3em;
+    box-shadow: none;
+
+  }
+  /* Syntax-token spans emitted by the article authors */
+.content-wrap :where(.code-kw) {
+
+    color: #c084fc;
+
+  }
+  .content-wrap :where(.code-fn) {
+
+    color: #7dd3fc;
+
+  }
+  .content-wrap :where(.code-var) {
+
+    color: #fbbf24;
+
+  }
+  .content-wrap :where(.code-str) {
+
+    color: #a3e635;
+
+  }
+  .content-wrap :where(.code-cmt) {
+
+    color: rgba(230, 224, 212, 0.5);
+    font-style: italic;
+
+  }
+  .content-wrap :where(.code-num) {
+
+    color: #f472b6;
+
+  }
+  /* Inline "code-flavored" span used mid-sentence */
+.content-wrap :where(code.inline),
+.content-wrap :where(.inline) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.87em;
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+    background: rgba(20, 20, 22, 0.06);
+    color: rgb(var(--ink));
+    font-weight: 500;
+
+  }
+  /* Bullet list styled to match the notebook rhythm */
+.content-wrap :where(.bullet-list) {
+
+    list-style: none;
+    padding-left: 0;
+    margin: 1.3em 0;
+
+  }
+  .content-wrap :where(.bullet-list > li) {
+
+    position: relative;
+    padding-left: 1.5em;
+    margin: 0.7em 0;
+    line-height: 1.65;
+
+  }
+  .content-wrap :where(.bullet-list > li)::before {
+
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.75em;
+    width: 0.6em;
+    height: 1px;
+    background: rgb(var(--saffron));
+
+  }
+  /* Article footnote at the end */
+.content-wrap :where(.footnote) {
+
+    margin-top: 3em;
+    padding-top: 1.5em;
+    border-top: 1px solid rgb(var(--rule));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    line-height: 1.7;
+    color: rgb(var(--muted));
+    font-style: normal;
+
+  }
+  /* Ascii flow-diagram used in some articles (flow → node → arrow → node) */
+.content-wrap :where(.flow-track) {
+
+    margin: 2em 0;
+    padding: 1.2em;
+    border: 1px dashed rgb(var(--rule));
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.015);
+    overflow-x: auto;
+
+  }
+  .content-wrap :where(.flow) {
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6em;
+    justify-content: flex-start;
+
+  }
+  .content-wrap :where(.flow-node) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4em 0.85em;
+    border-radius: 999px;
+    border: 1px solid rgb(var(--rule));
+    background: rgb(var(--paper));
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.82em;
+    color: rgb(var(--ink));
+
+  }
+  .content-wrap :where(.flow-node.green) {
+
+    border-color: rgb(var(--seal));
+    color: rgb(var(--seal));
+    background: rgba(39, 88, 74, 0.06);
+
+  }
+  .content-wrap :where(.flow-node.red) {
+
+    border-color: rgb(var(--saffron));
+    color: rgb(var(--saffron-deep));
+    background: rgba(232, 106, 43, 0.06);
+
+  }
+  .content-wrap :where(.flow-arrow)::after {
+
+    content: "→";
+    color: rgb(var(--muted));
+    font-family: var(--font-jetbrains), monospace;
+
+  }
+  .content-wrap :where(.flow-bend) {
+
+    height: 0.5em;
+
+  }
+  .content-wrap :where(.arch-title) {
+
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.78em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgb(var(--muted));
+    margin-bottom: 0.5em;
+
+  }
+  /* Article-emitted tag pills (if any survive the stripper) - inert */
+.content-wrap :where(.tag) {
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid rgb(var(--rule));
+    border-radius: 999px;
+    font-family: var(--font-jetbrains), monospace;
+    font-size: 0.7em;
+    letter-spacing: 0.06em;
+    color: rgb(var(--ink-2));
+    background: rgba(255, 255, 255, 0.3);
+    margin-right: 0.3em;
+
+  }
+  .content-wrap :where(.tag.red) {
+
+    color: rgb(var(--saffron-deep));
+    border-color: rgba(232, 106, 43, 0.35);
+
+  }
+  .content-wrap :where(.tag.green) {
+
+    color: rgb(var(--seal));
+    border-color: rgba(39, 88, 74, 0.35);
+
+  }
+
+  /* @generated:prose-notebook-end */
+
+</style>
+<meta name="description" content="Ownership records lived in backend, frontend and mobile repositories. Moving them to one source of truth was mostly about the Python, JavaScript and Terraform code that read them. How to find readers, why one YAML file gave two parsers different answers, and three checks that stop the old copies coming back." />
+<meta name="author" content="Divyansh Singh" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="We Put Service Ownership In One Place. The Migration Was Not Done Until Nothing Read The Old Copies." />
+<meta property="og:description" content="Ownership records lived in backend, frontend and mobile repositories. Moving them to one source of truth was mostly about the Python, JavaScript and Terraform code that read them. How to find readers, why one YAML file gave two parsers different answers, and three checks that stop the old copies coming back." />
+<meta property="og:image" content="https://images.unsplash.com/photo-1768119997334-bc76e6f60e7d?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+<meta property="og:url" content="https://rgndunes.github.io/blog/service-ownership-one-source-of-truth" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="We Put Service Ownership In One Place. The Migration Was Not Done Until Nothing Read The Old Copies." />
+<meta name="twitter:image" content="https://images.unsplash.com/photo-1768119997334-bc76e6f60e7d?w=1200&amp;h=630&amp;fit=crop&amp;q=80" />
+</head>
+<body>
+
+<div class="masthead">Engineering Diaries &nbsp;&middot;&nbsp; Frontend Infrastructure &nbsp;&middot;&nbsp; Ownership</div>
+
+<!-- COVER IMAGE -->
+<div class="cover-image-wrap">
+  <img class="cover-image" src="https://images.unsplash.com/photo-1768119997334-bc76e6f60e7d?w=1200&h=630&fit=crop&q=80" alt="Rows of old white filing cabinet drawers with label holders, a few of them pulled open" />
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Developer Tooling &middot; Migrations</div>
+  <h1>We Put Service Ownership In One Place. <em>The Migration Was Not Done Until Nothing Read The Old Copies.</em></h1>
+  <p class="hero-sub">Backend, frontend and mobile repositories kept their own ownership records. Creating one source of truth was the easy part. Moving every Python, JavaScript and Terraform reader, and stopping the old fields from coming back, was the migration.</p>
+  <div class="byline">
+    <span>By Divyansh Singh</span>
+    <span class="byline-dot"></span>
+    <span>December 2026</span>
+    <span class="byline-dot"></span>
+    <span>~13 min read</span>
+  </div>
+</div>
+
+<div class="content-wrap">
+
+  <section>
+    <div class="section-num">01 · The Question</div>
+    <h2>Who Owns This? Three Places Had An Answer</h2>
+    <p>"Who owns this service?" sounds like a question with one answer. In our case there were three places to look, because ownership records lived in the backend, frontend and mobile repositories. A person can live with that. You check one, you ask in a channel, somebody corrects you.</p>
+    <p>Software cannot ask around. It reads whichever copy it was pointed at and believes it. So we consolidated service-ownership metadata from all three into one source of truth, moved the Python, JavaScript and Terraform code that consumed it, and added checks to stop it falling apart again.</p>
+
+    <div class="stat-strip">
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Sides holding records: backend, frontend, mobile</div></div>
+      <div class="stat-item"><div class="stat-num">1</div><div class="stat-label">Source of truth afterwards</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Languages reading it</div></div>
+      <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Checks guarding it</div></div>
+    </div>
+
+    <p>I mentioned this project briefly when I wrote about changing who gets paged first. There it was a supporting character. It deserves its own article, because the lesson applies to any shared metadata: feature flags, team lists, service tiers, dependency allowlists.</p>
+    <p>The lesson is that creating the new file is the easy part. Until the last reader has moved off the old copies, you have not gone from three sources of truth to one. You have gone from three to four.</p>
+  </section>
+
+  <section>
+    <div class="section-num">02 · Readers First</div>
+    <h2>Make A List Of Readers Before You Design A Schema</h2>
+    <p>The tempting first step is to open an editor and design the perfect ownership record. I would leave that until later. The shape of the new record should come from what its readers need, and you do not know that until you have found them.</p>
+    <p>Searching for the file name is a start, but it only finds the honest readers. Others are harder to spot:</p>
+    <ul class="bullet-list">
+      <li><span><strong>Readers that build the path.</strong> The directory comes from a config value and the file name from a constant, so the full path never appears in the code.</span></li>
+      <li><span><strong>Readers in other repositories.</strong> A script that fetches the raw file over HTTP will not show up in a search of the repository that owns the file.</span></li>
+      <li><span><strong>Readers of a field.</strong> Some code never opens the file. It receives a parsed object from a helper three calls away and picks one property from it. Search for the field names as well.</span></li>
+      <li><span><strong>Readers that run rarely.</strong> A quarterly audit script will not complain this month. It will complain in March, to someone who has never heard of your migration.</span></li>
+    </ul>
+    <p>For each one, write down four things: which fields it uses, what it does when an entry is missing, how often it runs, and who will review the change. The second column is the one worth staring at.</p>
+    <div class="callout">
+      <div class="callout-label">Why the missing-entry column matters</div>
+      <p>One reader may skip a service it cannot find. Another may crash. A third may fall back to a default team. All three were reasonable when written. Point them at the same file and a single missing entry now has three different consequences, and only one of them is loud.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">03 · Merging</div>
+    <h2>When Two Copies Disagree, Do Not Let The Script Choose</h2>
+    <p>Merging separate records gives you three piles. Some services appear once. Some appear more than once and agree. Some appear more than once and disagree.</p>
+    <p>The first two can be scripted. The third pile is where a migration can go wrong quietly, because it is so easy to write a rule such as "backend wins" or "newest edit wins" and move on. That rule will produce a clean file. It will also turn an open question into a confident wrong answer, and nobody will know there was ever a question.</p>
+    <div class="pull-quote"><p>A merge script can find a disagreement about ownership. It cannot settle one.</p></div>
+    <p>A better use of the script is to print the disagreements, one line each, and send every line to the two teams named in it. It is slower. But two teams each believing the other owns a service is a problem you had before the migration, and this is a rare chance to find it on an ordinary afternoon.</p>
+    <p>Watch for false disagreements too. <code>payments</code>, <code>Payments</code> and <code>payments-team</code> may be the same people. Decide on one list of valid team names first, map the old spellings to it, and only then compare. Otherwise the real conflicts are buried under spelling.</p>
+    <p>And if nobody claims a service, record that fact somewhere visible and get a named person to resolve it. Do not assign it to whoever touched the code last. That is how a team ends up responsible for something it edited once, to fix a typo.</p>
+  </section>
+
+  <section>
+    <div class="section-num">04 · Same File, Different Answer</div>
+    <h2>One File, Two Parsers, Two Different Answers</h2>
+    <p>Here is a trap specific to having readers in several languages. "Single source of truth" assumes that everyone who opens the file sees the same thing. I wanted to check that, so for this article I wrote a small YAML file and loaded it in Python and in JavaScript.</p>
+    <div class="code-block">
+      <div class="code-label">test.yml (invented for this test)</div>
+      <pre><span class="code-var">team_code</span>: no
+<span class="code-var">on</span>: weekdays
+<span class="code-var">pager_ref</span>: <span class="code-num">0123</span>
+<span class="code-var">handover</span>: 9:30
+<span class="code-var">service</span>: checkout
+<span class="code-var">service</span>: billing</pre>
+    </div>
+    <table>
+      <thead><tr><th>Line</th><th>PyYAML 6.0.5</th><th>js-yaml 4.3.3</th></tr></thead>
+      <tbody>
+        <tr><td><code>team_code: no</code></td><td><code>False</code></td><td><code>'no'</code></td></tr>
+        <tr><td><code>on: weekdays</code></td><td>The key becomes <code>True</code></td><td>The key stays <code>'on'</code></td></tr>
+        <tr><td><code>pager_ref: 0123</code></td><td><code>83</code></td><td><code>123</code></td></tr>
+        <tr><td><code>handover: 9:30</code></td><td><code>570</code></td><td><code>'9:30'</code></td></tr>
+        <tr><td><code>service</code> given twice</td><td><code>'billing'</code>, no warning</td><td>Error: duplicated mapping key</td></tr>
+      </tbody>
+    </table>
+    <p>I removed the duplicate line to get the first four JavaScript results, because js-yaml refuses to load the file with it. js-yaml 5.6.2 gave the same answers as version 4.</p>
+    <p>Neither library is broken. PyYAML follows the older YAML 1.1 rules, where <code>no</code> and <code>on</code> are booleans, a leading zero means octal, and <code>9:30</code> is a base-60 number. js-yaml follows YAML 1.2, which dropped those. Terraform's <code>yamldecode</code> is documented as supporting a subset of YAML 1.2. I did not run Terraform for this test.</p>
+    <p>The last row is the one that would worry me in an ownership file. Two people add the same service in separate branches, both merge cleanly, and the file now names two owners. JavaScript fails loudly. Python picks the second and carries on.</p>
+    <p>JSON does not save you from that one. I gave both Python's <code>json.loads</code> and JavaScript's <code>JSON.parse</code> an object with the same key twice. Both kept the last value and neither said a word.</p>
+  </section>
+
+  <section>
+    <div class="section-num">05 · Boring By Design</div>
+    <h2>Parse Once, Validate, Then Publish Something Dull</h2>
+    <p>You can avoid most of that by not letting every consumer parse the hand-edited file. Let people edit a comfortable format. Have one job load it with a strict parser, reject anything odd, and write out plain JSON. Consumers read only the JSON.</p>
+    <div class="arch-title">One strict parse, many simple readers</div>
+    <div class="flow-track">
+      <div class="flow">
+        <div class="flow-node">Edited file</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Strict parse</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Checks</div>
+        <div class="flow-bend"></div>
+        <div class="flow-node green">Generated JSON</div>
+        <div class="flow-arrow"></div>
+        <div class="flow-node">Python, JavaScript, Terraform</div>
+      </div>
+    </div>
+    <p>The duplicate-key problem goes away because the strict parser refuses the input, and the generated file cannot contain a duplicate. The type surprises go away because the validator can insist that a team name is a string from a known list. <code>False</code> is not a team.</p>
+    <p>I would keep the record itself small. Service name, owning team, and whatever the readers on your list actually use. Contact details, on-call schedules and channel names change on their own timetable, so look them up from the team instead of copying them into every service. Copying facts next to each other is how we got here in the first place.</p>
+    <p>If your only reader is GitHub's review assignment, you may not need any of this. A <code>CODEOWNERS</code> file does that job. Just know its rules: the last matching pattern wins, and GitHub's documentation says a line with invalid syntax is skipped. A skipped line is a quiet failure, so check for it.</p>
+  </section>
+
+  <section>
+    <div class="section-num">06 · Moving Readers</div>
+    <h2>Move One Reader At A Time, And Compare Before You Switch</h2>
+    <p>With a trusted file in place, the readers can move. Doing them all in one change is satisfying and hard to undo, especially when each language has its own reviewers and release process. One reader per change is less dramatic and much easier to roll back.</p>
+    <p>Before switching a reader, let it read both. It keeps using the old answer, looks up the new one, and logs any difference:</p>
+    <div class="code-block">
+      <div class="code-label">owner_lookup.py (illustrative)</div>
+      <pre><span class="code-kw">def</span> <span class="code-fn">owner_of</span>(service):
+    old = legacy.<span class="code-fn">owner_of</span>(service)
+    <span class="code-kw">try</span>:
+        new = registry.<span class="code-fn">owner_of</span>(service)
+        <span class="code-kw">if</span> <span class="code-fn">canonical</span>(old) != <span class="code-fn">canonical</span>(new):
+            log.<span class="code-fn">warning</span>(<span class="code-str">"owner mismatch %s: %s / %s"</span>, service, old, new)
+    <span class="code-kw">except</span> Exception:
+        log.<span class="code-fn">exception</span>(<span class="code-str">"new owner lookup failed for %s"</span>, service)
+    <span class="code-kw">return</span> old  <span class="code-cmt"># the old answer still decides</span></pre>
+    </div>
+    <p>Two details matter here. The new lookup must not be able to break the old path, which is why it sits inside a <code>try</code>. And the comparison goes through the same name mapping you built during the merge, or the log fills with <code>Payments</code> versus <code>payments</code> and people stop reading it.</p>
+    <p>A quiet log is only good news if the code ran. For a reader that executes once a quarter, waiting for silence tells you nothing. Run it by hand against both sources and compare the output.</p>
+    <p>When the mismatches are gone or explained, switch the reader and delete its old path in the same change. A fallback to the legacy file feels prudent. In practice it hides missing entries, and it keeps the old copy alive for as long as anyone is nervous.</p>
+  </section>
+
+  <section>
+    <div class="section-num">07 · Terraform</div>
+    <h2>In Terraform, A Missing Line Can Be A Delete Request</h2>
+    <p>Terraform deserves separate care, because it treats data differently from most scripts. If a report cannot find a service, a row is missing. If Terraform cannot find it, that absence may be an instruction.</p>
+    <div class="code-block">
+      <div class="code-label">owners.tf (illustrative)</div>
+      <pre><span class="code-kw">locals</span> {
+  services = <span class="code-fn">jsondecode</span>(<span class="code-fn">file</span>(<span class="code-str">"${path.module}/owners.json"</span>))
+}
+
+<span class="code-kw">resource</span> <span class="code-str">"example_alert_route"</span> <span class="code-str">"service"</span> {
+  for_each = local.services
+  name     = each.key
+  team     = each.value.owner
+}</pre>
+    </div>
+    <p>With <code>for_each</code>, every key in the map becomes its own resource instance. Terraform's documentation is clear that applying a configuration destroys resources that are in the state but no longer in the configuration. So if a bad merge drops thirty services from the JSON, the next plan proposes to destroy thirty alert routes. Terraform has done exactly what it was asked.</p>
+    <p>Renames have the same effect. Change <code>checkout</code> to <code>checkout-api</code> and, unless you add a <code>moved</code> block, Terraform sees one instance to destroy and one to create. During a consolidation you will be tidying names, so this is not a rare case.</p>
+    <div class="callout warning">
+      <div class="callout-label">Before the Terraform reader moves</div>
+      <p>The plan for the switch should show no destroys at all. You are changing where the data comes from, not what it says. If the plan wants to remove something, stop and find out which entry went missing or changed its key.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-num">08 · The Checks</div>
+    <h2>Three Checks, Each For A Different Way To Rot</h2>
+    <p>We added checks for mass deletion, missing owners and reintroduced fields. Here is a small version of all three. It is a sketch for this article, not our code, but I did run it.</p>
+    <div class="code-block">
+      <div class="code-label">check-ownership.mjs (illustrative)</div>
+      <pre><span class="code-kw">const</span> RETIRED = [<span class="code-str">"owner_email"</span>, <span class="code-str">"squad"</span>];
+<span class="code-kw">const</span> MAX_REMOVED_SHARE = <span class="code-num">0.05</span>;
+
+<span class="code-kw">export function</span> <span class="code-fn">checkOwnership</span>(before, after, teams) {
+  <span class="code-kw">const</span> errors = [];
+  <span class="code-kw">const</span> oldNames = Object.<span class="code-fn">keys</span>(before);
+  <span class="code-kw">const</span> removed = oldNames.<span class="code-fn">filter</span>((name) =&gt; !Object.<span class="code-fn">hasOwn</span>(after, name));
+
+  <span class="code-kw">if</span> (removed.length &gt; oldNames.length * MAX_REMOVED_SHARE) {
+    errors.<span class="code-fn">push</span>(`${removed.length} of ${oldNames.length} services removed`);
+  }
+  <span class="code-kw">for</span> (<span class="code-kw">const</span> [name, entry] <span class="code-kw">of</span> Object.<span class="code-fn">entries</span>(after)) {
+    <span class="code-kw">if</span> (!entry.owner) errors.<span class="code-fn">push</span>(`${name}: no owner`);
+    <span class="code-kw">else if</span> (!teams.<span class="code-fn">has</span>(entry.owner)) errors.<span class="code-fn">push</span>(`${name}: unknown team "${entry.owner}"`);
+    <span class="code-kw">for</span> (<span class="code-kw">const</span> field <span class="code-kw">of</span> RETIRED) {
+      <span class="code-kw">if</span> (Object.<span class="code-fn">hasOwn</span>(entry, field)) errors.<span class="code-fn">push</span>(`${name}: retired field "${field}"`);
+    }
+  }
+  <span class="code-kw">return</span> errors;
+}</pre>
+    </div>
+    <p>The deletion check compares names, not totals, and that is deliberate. I gave it 200 made-up services and renamed 40 of them. The total was still 200, so a check on the count would have passed. This one reported <code>40 of 200 services removed</code>. To anything that looks up services by name, those 40 are gone.</p>
+    <p>Five per cent is a number I picked. With 200 services it allows 10 removals and stops the 11th. Choose yours by looking at real past changes, and allow a reviewer to approve a larger one on purpose. Teams do shut things down.</p>
+    <p>The owner check has one addition: the team must exist. A plain "is it empty?" test is happy with <code>paymets</code>, and a misspelt owner is no more useful than none.</p>
+  </section>
+
+  <section>
+    <div class="section-num">09 · Coming Back</div>
+    <h2>Old Fields Return, And Usually By Accident</h2>
+    <p>The check for reintroduced fields can look like fussiness. The field was removed, the readers have moved, so why guard against it?</p>
+    <p>Because the old way of doing things survives in places your migration never touched. A branch opened two months ago still has it. A service template still generates it. An internal wiki page still says to add it. Someone copies a neighbouring entry from an old commit. None of these people are resisting the change. They are following instructions nobody updated.</p>
+    <p>If the field comes back and no check complains, a sensible engineer will find it six months later, see that it holds what they need, and write a new reader for it. At that point there are two answers again, and the newer one was added in good faith.</p>
+    <div class="pull-quote"><p>Deleting the old field finishes the migration. Blocking its return keeps it finished.</p></div>
+    <p>Make the error message do some teaching. "Unknown field" sends people looking for a way around it. "This moved to the ownership registry, set <code>owner</code> there" ends the conversation. And each time the check fires, ask where the author got the old field from. The answer is often a template or a document, and fixing that is worth more than the check.</p>
+  </section>
+
+  <section>
+    <div class="section-num">10 · Limits</div>
+    <h2>What One Source Of Truth Will Not Fix</h2>
+    <p>It is worth being honest about what this buys you, because "single source of truth" gets oversold.</p>
+    <ul class="bullet-list">
+      <li><span><strong>It can be consistently wrong.</strong> Three copies that disagree at least hint at a problem. One copy that is out of date looks perfectly calm. The checks confirm that an owner is present and valid. They cannot confirm that the team agrees.</span></li>
+      <li><span><strong>A mistake now travels further.</strong> A bad edit used to affect one repository's tools. Now it reaches every reader. That is the reason to have the checks on day one and not as a follow-up.</span></li>
+      <li><span><strong>It adds a dependency.</strong> Decide what each reader does when the file cannot be fetched. For most, using the last good copy and saying so is better than stopping.</span></li>
+      <li><span><strong>It may not be worth it.</strong> If you have a dozen services and one tool that reads them, a well-kept file in one repository is fine. The effort pays off when several tools make decisions from the same facts.</span></li>
+    </ul>
+    <p>I do not have a before-and-after number for this project, and I would rather say so than invent one. If you want one for yours, count the entries whose listed team, when asked, says "that is not ours". It is the only figure I can think of that measures the truth of the file and not just its tidiness.</p>
+  </section>
+
+  <section>
+    <div class="section-num">11 · The Short Version</div>
+    <h2>Count The Readers, Not The Files</h2>
+    <ul class="bullet-list">
+      <li><span>List every reader first, with what it does when an entry is missing.</span></li>
+      <li><span>Let a script find conflicting owners. Let the teams settle them.</span></li>
+      <li><span>Parse the edited file once, strictly, and give every language the same generated JSON.</span></li>
+      <li><span>Move readers one at a time. Compare old and new answers before switching, then delete the old path.</span></li>
+      <li><span>Treat a missing key in Terraform as a possible destroy, and expect a plan with none.</span></li>
+      <li><span>Check for mass deletion by name, for owners that are missing or unknown, and for retired fields coming back.</span></li>
+    </ul>
+    <p>If you have a migration like this half done somewhere, try one thing this week. Search for the old field name and count who still reads it. If the answer is zero, delete it. If it is not, <em>that number is how much of the migration is left</em>, whatever the ticket says.</p>
+
+    <div class="footnote">The facts about our project are that service-ownership metadata from backend, frontend and mobile repositories was consolidated into one source of truth, that Python, JavaScript and Terraform consumers were updated, and that checks were added for mass deletion, missing owners and reintroduced fields. The rest is recommendation: the code, the generated-JSON design, the thresholds, field names and services are illustrations and do not describe our implementation. The parser results come from a test file written for this article and run in December 2026 with PyYAML 6.0.5, js-yaml 4.3.3 and js-yaml 5.6.2. Terraform and GitHub behaviour is from their documentation; the Terraform sample was not run. Cover photo by MIKE STOLL on Unsplash.</div>
+  </section>
+
+</div>
+
+</body>
+</html>
